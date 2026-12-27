@@ -1,0 +1,5 @@
+Database object counts and schema hash (2026-11-01):
+bugtrail: 12 tables / 4 views / 2 triggers / 33 FKs / 6 CHECKs / 36 non-PRIMARY indexes
+bugtrail_sql_audit: identical
+column-definition MD5 both: f2b483fce514ab3ee15de8710aee1851
+row counts both: users 7, projects 3, project_members 13, components 6, releases 5, defects 17, defect_history 89, fix_attempts 7, test_cases 7, test_runs 6, comments 5, attachments 0

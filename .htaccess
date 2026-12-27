@@ -1,0 +1,5 @@
+# BugTrail: no directory listings, block dotfiles and SQL/markdown dumps at the web root
+Options -Indexes
+<FilesMatch "\.(sql|md|log|bak|ini)$">
+  Require all denied
+</FilesMatch>

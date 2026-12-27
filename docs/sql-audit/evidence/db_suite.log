@@ -1,0 +1,44 @@
+PASS  schema import
+PASS  seed import
+PASS  users seeded = 7
+PASS  projects seeded = 3
+PASS  defects seeded = 17
+PASS  history rows >= 60
+PASS  v_open_defects only open
+PASS  v_open_defects matches
+PASS  v_defect_summary rows=3
+PASS  v_defect_summary total=17
+PASS  v_release_readiness rows=5
+PASS  v_qa_failure_summary ok
+PASS  v_qa counts reconcile (failed/passed)
+PASS  FK rejects unknown project
+PASS  UNIQUE rejects duplicate project key
+PASS  ENUM rejects invalid severity
+PASS  CHECK released requires date
+PASS  CHECK closed requires terminal status
+PASS  trigger blocks history UPDATE
+PASS  trigger blocks history DELETE
+PASS  VARCHAR(200) not truncated (strict)
+PASS  composite FK: defect vs component project
+PASS  composite FK: defect vs target release project
+PASS  composite FK: defect vs discovered release project
+PASS  composite FK: reporter must be member
+PASS  composite FK: assignee must be member
+PASS  membership added -> assignee update now allowed
+PASS  member removal blocked while referenced
+PASS  composite FK: test case component project
+PASS  composite FK: test case creator must be member
+PASS  UNIQUE release version per project
+PASS  transaction rollback restores state
+PASS  idx_defects_filter definition
+PASS  no wrong lesson index (idx_defects_project_status must not exist)
+PASS  composite child indexes present
+PASS  composite FK fk_defects_component_project exists
+PASS  composite FK fk_defects_target_project exists
+PASS  composite FK fk_defects_discovered_project exists
+PASS  composite FK fk_defects_project_reporter exists
+PASS  composite FK fk_defects_project_assignee exists
+PASS  composite FK fk_tc_component_project exists
+PASS  composite FK fk_tc_project_creator exists
+
+==== 42 passed, 0 failed ====

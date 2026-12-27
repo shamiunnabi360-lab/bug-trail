@@ -1,0 +1,400 @@
+000001	prepare	login.php:21	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	login.php:21	SELECT user_id, password_hash FROM users WHERE email = ? AND is_active = 1
+000001	prepare	index.php:6	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	index.php:6	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	index.php:7	SELECT project_id FROM projects
+000004	prepare	index.php:11	SELECT COUNT(*) AS total, COALESCE(SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')), 0) AS open_n, COALESCE(SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') AND d.severity = 'Critical'), 0) AS critical_open, COALESCE(SUM(d.status = 'Ready for QA'), 0) AS ready_qa, COALESCE(SUM(d.reopen_count > 0), 0) AS reopened, COALESCE(SUM(d.is_escaped), 0) AS `escaped`, COALESCE(SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') AND d.assignee_id IS NULL), 0) AS unassigned FROM defects d WHERE d.project_id IN (?,?,?)
+000005	prepare	index.php:19	SELECT COUNT(*) FROM test_runs tr JOIN defects d ON d.defect_id = tr.defect_id WHERE tr.result = 'Fail' AND d.project_id IN (?,?,?)
+000006	prepare	index.php:23	SELECT d.status, COUNT(*) AS n FROM defects d WHERE d.project_id IN (?,?,?) GROUP BY d.status
+000007	prepare	index.php:27	SELECT d.severity, COUNT(*) AS n FROM defects d WHERE d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') AND d.project_id IN (?,?,?) GROUP BY d.severity
+000008	prepare	index.php:36	SELECT DATE(d.created_at) AS day, COUNT(*) AS n FROM defects d WHERE d.created_at >= DATE_SUB(CURDATE(), INTERVAL 13 DAY) AND d.project_id IN (?,?,?) GROUP BY DATE(d.created_at)
+000009	prepare	index.php:40	SELECT DATE(d.closed_at) AS day, COUNT(*) AS n FROM defects d WHERE d.closed_at >= DATE_SUB(CURDATE(), INTERVAL 13 DAY) AND d.project_id IN (?,?,?) GROUP BY DATE(d.closed_at)
+000010	prepare	index.php:46	SELECT h.history_id, h.event_type, h.old_value, h.new_value, h.note, h.created_at, d.defect_id, d.defect_key, d.title, a.display_name AS actor FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id JOIN users a ON a.user_id = h.actor_id WHERE d.project_id IN (?,?,?) ORDER BY h.created_at DESC, h.history_id DESC LIMIT 8
+000001	prepare	login.php:21	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	login.php:21	SELECT user_id, password_hash FROM users WHERE email = ? AND is_active = 1
+000001	prepare	login.php:21	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	login.php:21	SELECT user_id, password_hash FROM users WHERE email = ? AND is_active = 1
+000001	prepare	index.php:6	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	index.php:6	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	index.php:7	SELECT project_id FROM projects
+000004	prepare	index.php:11	SELECT COUNT(*) AS total, COALESCE(SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')), 0) AS open_n, COALESCE(SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') AND d.severity = 'Critical'), 0) AS critical_open, COALESCE(SUM(d.status = 'Ready for QA'), 0) AS ready_qa, COALESCE(SUM(d.reopen_count > 0), 0) AS reopened, COALESCE(SUM(d.is_escaped), 0) AS `escaped`, COALESCE(SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') AND d.assignee_id IS NULL), 0) AS unassigned FROM defects d WHERE d.project_id IN (?,?,?)
+000005	prepare	index.php:19	SELECT COUNT(*) FROM test_runs tr JOIN defects d ON d.defect_id = tr.defect_id WHERE tr.result = 'Fail' AND d.project_id IN (?,?,?)
+000006	prepare	index.php:23	SELECT d.status, COUNT(*) AS n FROM defects d WHERE d.project_id IN (?,?,?) GROUP BY d.status
+000007	prepare	index.php:27	SELECT d.severity, COUNT(*) AS n FROM defects d WHERE d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') AND d.project_id IN (?,?,?) GROUP BY d.severity
+000008	prepare	index.php:36	SELECT DATE(d.created_at) AS day, COUNT(*) AS n FROM defects d WHERE d.created_at >= DATE_SUB(CURDATE(), INTERVAL 13 DAY) AND d.project_id IN (?,?,?) GROUP BY DATE(d.created_at)
+000009	prepare	index.php:40	SELECT DATE(d.closed_at) AS day, COUNT(*) AS n FROM defects d WHERE d.closed_at >= DATE_SUB(CURDATE(), INTERVAL 13 DAY) AND d.project_id IN (?,?,?) GROUP BY DATE(d.closed_at)
+000010	prepare	index.php:46	SELECT h.history_id, h.event_type, h.old_value, h.new_value, h.note, h.created_at, d.defect_id, d.defect_key, d.title, a.display_name AS actor FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id JOIN users a ON a.user_id = h.actor_id WHERE d.project_id IN (?,?,?) ORDER BY h.created_at DESC, h.history_id DESC LIMIT 8
+000001	prepare	sql_library.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	sql_library.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	query	sql_library.php:20	SELECT defect_key, title, status, severity, priority FROM defects WHERE status IN ('New', 'Triaged', 'In Progress') ORDER BY priority DESC, created_at ASC
+000004	query	sql_library.php:20	SELECT COUNT(*) FROM defects WHERE status = 'New' OR status = 'Triaged' OR status = 'In Progress'
+000005	query	sql_library.php:20	SELECT d.defect_key, d.title, p.name AS project_name, reporter.display_name AS reporter, assignee.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id JOIN users reporter ON reporter.user_id = d.reporter_id LEFT JOIN users assignee ON assignee.user_id = d.assignee_id ORDER BY d.defect_id
+000006	query	sql_library.php:20	SELECT COUNT(*) FROM defects
+000007	query	sql_library.php:20	SELECT status, COUNT(*) AS defect_count FROM defects GROUP BY status ORDER BY defect_count DESC, status
+000008	query	sql_library.php:20	SELECT COUNT(*) FROM defects
+000009	query	sql_library.php:20	SELECT c.name, COUNT(d.defect_id) AS defect_count FROM components c JOIN defects d ON d.component_id = c.component_id GROUP BY c.component_id, c.name HAVING COUNT(d.defect_id) >= 5
+000010	query	sql_library.php:20	SELECT COUNT(*) FROM (SELECT component_id FROM defects WHERE component_id IS NOT NULL GROUP BY component_id HAVING COUNT(*) >= 5) t
+000011	query	sql_library.php:20	SELECT p.project_key, COUNT(*) AS closed_defects, ROUND(AVG(TIMESTAMPDIFF(HOUR, d.created_at, d.closed_at)) / 24, 1) AS avg_days_to_close FROM defects d JOIN projects p ON p.project_id = d.project_id WHERE d.status = 'Closed' GROUP BY p.project_id, p.project_key
+000012	query	sql_library.php:20	SELECT COUNT(*) FROM defects WHERE status = 'Closed'
+000013	query	sql_library.php:20	SELECT defect_key, title, status, created_at FROM defects WHERE closed_at IS NULL AND TIMESTAMPDIFF(DAY, created_at, NOW()) > ( SELECT AVG(TIMESTAMPDIFF(DAY, created_at, NOW())) FROM defects WHERE closed_at IS NULL) ORDER BY created_at
+000014	query	sql_library.php:20	SELECT ROUND(AVG(TIMESTAMPDIFF(DAY, created_at, NOW())), 2) AS average_open_age_days FROM defects WHERE closed_at IS NULL
+000015	query	sql_library.php:20	SELECT p.project_id, p.project_key, p.name FROM projects p WHERE NOT EXISTS ( SELECT 1 FROM defects d WHERE d.project_id = p.project_id )
+000016	query	sql_library.php:20	SELECT COUNT(*) FROM projects p LEFT JOIN defects d ON d.project_id = p.project_id WHERE d.defect_id IS NULL
+000017	query	sql_library.php:20	SELECT r.release_id, r.version, r.status FROM releases r WHERE r.release_id IN ( SELECT d.target_release_id FROM defects d WHERE d.severity = 'Critical' AND d.target_release_id IS NOT NULL AND d.status NOT IN ('Verified','Closed','Duplicate','Not Reproducible','Won''t Fix'))
+000018	query	sql_library.php:20	SELECT COUNT(DISTINCT target_release_id) FROM defects WHERE severity = 'Critical' AND target_release_id IS NOT NULL AND status NOT IN ('Verified','Closed','Duplicate','Not Reproducible','Won''t Fix')
+000019	query	sql_library.php:20	SELECT * FROM v_open_defects ORDER BY priority DESC, created_at ASC
+000020	query	sql_library.php:20	SELECT COUNT(*) FROM defects WHERE status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')
+000021	query	sql_library.php:20	SELECT release_id, project_key, version, status, targeted_defects, unresolved_high_critical, failed_qa_runs, escaped_defects FROM v_release_readiness ORDER BY project_key, version
+000022	query	sql_library.php:20	SELECT COUNT(*) FROM releases
+000023	query	sql_library.php:20	SELECT * FROM v_defect_summary_by_project ORDER BY project_key
+000024	query	sql_library.php:20	SELECT COUNT(*) FROM defects
+000025	query	sql_library.php:20	SELECT d.defect_key, d.title, COUNT(tr.test_run_id) AS failed_runs FROM defects d JOIN test_runs tr ON tr.defect_id = d.defect_id WHERE tr.result = 'Fail' GROUP BY d.defect_id, d.defect_key, d.title ORDER BY failed_runs DESC
+000026	query	sql_library.php:20	SELECT COUNT(*) FROM test_runs WHERE result = 'Fail' AND defect_id IS NOT NULL
+000027	query	sql_library.php:20	SELECT r.version, d.defect_key, d.title, d.severity, d.status FROM releases r JOIN defects d ON d.target_release_id = r.release_id WHERE r.status IN ('Planned', 'In QA') AND d.severity IN ('High', 'Critical') AND d.status NOT IN ('Verified','Closed','Duplicate','Not Reproducible','Won''t Fix') ORDER BY r.version, d.severity DESC
+000028	query	sql_library.php:20	SELECT COALESCE(SUM(unresolved_high_critical), 0) FROM v_release_readiness WHERE status IN ('Planned', 'In QA')
+000029	query	sql_library.php:20	SELECT defect_key, title, status FROM defects WHERE title LIKE '%login%' OR title LIKE '%logout%' ORDER BY defect_key
+000030	query	sql_library.php:20	SELECT COUNT(*) FROM defects WHERE LOWER(title) REGEXP 'login|logout'
+000031	query	sql_library.php:20	SELECT defect_key, title, created_at FROM defects WHERE created_at BETWEEN DATE_SUB(NOW(), INTERVAL 14 DAY) AND NOW() ORDER BY created_at DESC
+000032	query	sql_library.php:20	SELECT COUNT(*) FROM defects WHERE created_at >= DATE_SUB(NOW(), INTERVAL 14 DAY) AND created_at <= NOW()
+000033	query	sql_library.php:20	SELECT defect_key, title, status, assignee_id IS NULL AS unassigned, target_release_id IS NULL AS no_release FROM defects WHERE (assignee_id IS NULL OR target_release_id IS NULL) AND status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') ORDER BY defect_key
+000034	query	sql_library.php:20	SELECT COUNT(*) FROM defects WHERE NOT (assignee_id IS NOT NULL AND target_release_id IS NOT NULL) AND status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')
+000035	query	sql_library.php:20	SELECT tr.test_run_id, tc.title, tr.result, tr.build_reference, tr.executed_at FROM test_runs tr JOIN test_cases tc ON tc.test_case_id = tr.test_case_id ORDER BY tr.executed_at DESC LIMIT 5
+000036	query	sql_library.php:20	SELECT LEAST(5, COUNT(*)) FROM test_runs
+000037	query	sql_library.php:20	SELECT defect_key, title, status, 'open' AS queue FROM defects WHERE status IN ('New','Triaged','Assigned','In Progress','Ready for QA') UNION SELECT defect_key, title, status, 'reopened' FROM defects WHERE status = 'Reopened' ORDER BY defect_key
+000038	query	sql_library.php:20	SELECT COUNT(*) FROM defects WHERE status IN ('New','Triaged','Assigned','In Progress','Ready for QA','Reopened')
+000039	query	sql_library.php:20	SELECT h.created_at, h.event_type, h.old_value, h.new_value, a.display_name AS actor, h.note FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id JOIN users a ON a.user_id = h.actor_id WHERE d.defect_key = 'BT-000002' ORDER BY h.created_at, h.history_id
+000040	query	sql_library.php:20	SELECT COUNT(*) FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id WHERE d.defect_key = 'BT-000002'
+000041	query	sql_library.php:20	EXPLAIN SELECT defect_key, title FROM defects WHERE project_id = 1 AND status = 'In Progress' ORDER BY created_at DESC
+000042	query	sql_library.php:20	SELECT index_name, GROUP_CONCAT(column_name ORDER BY seq_in_index) AS columns_in_index FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'defects' GROUP BY index_name ORDER BY index_name
+000043	query	sql_library.php:20	SELECT (SELECT COUNT(*) FROM defects WHERE status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')) AS open_defects, (SELECT COUNT(*) FROM defects WHERE severity='Critical' AND status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')) AS critical_open, (SELECT COUNT(*) FROM defects WHERE status='Ready for QA') AS ready_for_qa, (SELECT COUNT(*) FROM test_runs WHERE result='Fail') AS failed_qa_runs, (SELECT COUNT(*) FROM defects WHERE reopen_count > 0) AS reopened, (SELECT COUNT(*) FROM defects WHERE is_escaped = 1) AS `escaped`
+000044	query	sql_library.php:20	SELECT COUNT(*) FROM v_open_defects
+000045	prepare	sql_library.php:134	SELECT CURRENT_USER()
+000046	query	sql_library.php:135	SHOW GRANTS FOR CURRENT_USER()
+000001	prepare	admin.php:8	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	admin.php:8	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	admin.php:77	SELECT user_id, display_name, email, role, is_active, created_at FROM users ORDER BY user_id
+000004	prepare	admin.php:79	SELECT project_id, CONCAT(project_key, ' · ', name) AS l FROM projects ORDER BY project_key
+000005	prepare	admin.php:82	SELECT m.project_id, m.user_id, u.display_name, p.project_key FROM project_members m JOIN users u ON u.user_id = m.user_id JOIN projects p ON p.project_id = m.project_id ORDER BY p.project_key, u.display_name
+000006	prepare	admin.php:89	SELECT h.history_id, h.event_type, h.old_value, h.new_value, h.note, h.created_at, d.defect_id, d.defect_key, a.display_name AS actor FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id JOIN users a ON a.user_id = h.actor_id ORDER BY h.created_at DESC, h.history_id DESC LIMIT 60
+000007	prepare	admin.php:92	SELECT DISTINCT event_type FROM defect_history ORDER BY event_type
+000001	prepare	admin.php:8	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	admin.php:8	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	admin.php:77	SELECT user_id, display_name, email, role, is_active, created_at FROM users ORDER BY user_id
+000004	prepare	admin.php:79	SELECT project_id, CONCAT(project_key, ' · ', name) AS l FROM projects ORDER BY project_key
+000005	prepare	admin.php:82	SELECT m.project_id, m.user_id, u.display_name, p.project_key FROM project_members m JOIN users u ON u.user_id = m.user_id JOIN projects p ON p.project_id = m.project_id ORDER BY p.project_key, u.display_name
+000006	prepare	admin.php:89	SELECT h.history_id, h.event_type, h.old_value, h.new_value, h.note, h.created_at, d.defect_id, d.defect_key, a.display_name AS actor FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id JOIN users a ON a.user_id = h.actor_id ORDER BY h.created_at DESC, h.history_id DESC LIMIT 60
+000007	prepare	admin.php:92	SELECT DISTINCT event_type FROM defect_history ORDER BY event_type
+000001	prepare	projects.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	projects.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000001	prepare	login.php:21	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	login.php:21	SELECT user_id, password_hash FROM users WHERE email = ? AND is_active = 1
+000001	prepare	sql_library.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	sql_library.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000001	prepare	admin.php:8	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	admin.php:8	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000001	prepare	qa.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	qa.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	includes/layout.php:80	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?) ORDER BY name
+000005	prepare	qa.php:117	SELECT tc.*, p.project_key, c.name AS component, u.display_name AS author, (SELECT COUNT(*) FROM test_runs r WHERE r.test_case_id = tc.test_case_id) AS runs, (SELECT r.result FROM test_runs r WHERE r.test_case_id = tc.test_case_id ORDER BY r.executed_at DESC, r.test_run_id DESC LIMIT 1) AS last_result FROM test_cases tc JOIN projects p ON p.project_id = tc.project_id LEFT JOIN components c ON c.component_id = tc.component_id JOIN users u ON u.user_id = tc.created_by WHERE tc.project_id IN (?,?,?) ORDER BY tc.test_case_id DESC
+000006	prepare	qa.php:124	SELECT c.component_id, CONCAT(p.project_key, ' / ', c.name) AS l FROM components c JOIN projects p ON p.project_id = c.project_id WHERE c.project_id IN (?,?,?) ORDER BY p.project_key, c.name
+000001	prepare	projects.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	projects.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	projects.php:52	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	projects.php:53	SELECT * FROM v_defect_summary_by_project WHERE project_id IN (?,?,?) ORDER BY project_key
+000005	prepare	projects.php:55	SELECT project_id, name FROM components WHERE project_id IN (?,?,?) ORDER BY name
+000006	prepare	projects.php:57	SELECT m.project_id, u.display_name, u.role FROM project_members m JOIN users u ON u.user_id = m.user_id WHERE m.project_id IN (?,?,?) ORDER BY u.display_name
+000007	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?) ORDER BY name
+000001	prepare	projects.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	projects.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	projects.php:52	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	projects.php:53	SELECT * FROM v_defect_summary_by_project WHERE project_id IN (?,?,?) ORDER BY project_key
+000005	prepare	projects.php:55	SELECT project_id, name FROM components WHERE project_id IN (?,?,?) ORDER BY name
+000006	prepare	projects.php:57	SELECT m.project_id, u.display_name, u.role FROM project_members m JOIN users u ON u.user_id = m.user_id WHERE m.project_id IN (?,?,?) ORDER BY u.display_name
+000007	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?) ORDER BY name
+000001	prepare	projects.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	projects.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	projects.php:24	SELECT COUNT(*) FROM projects WHERE project_key = ?
+000004	prepare	projects.php:52	SELECT project_id FROM project_members WHERE user_id = ?
+000005	prepare	projects.php:53	SELECT * FROM v_defect_summary_by_project WHERE project_id IN (?,?,?) ORDER BY project_key
+000006	prepare	projects.php:55	SELECT project_id, name FROM components WHERE project_id IN (?,?,?) ORDER BY name
+000007	prepare	projects.php:57	SELECT m.project_id, u.display_name, u.role FROM project_members m JOIN users u ON u.user_id = m.user_id WHERE m.project_id IN (?,?,?) ORDER BY u.display_name
+000008	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?) ORDER BY name
+000001	prepare	projects.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	projects.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	projects.php:24	SELECT COUNT(*) FROM projects WHERE project_key = ?
+000004	prepare	projects.php:26	INSERT INTO projects (project_key, name, description, created_by) VALUES (?,?,?,?)
+000005	prepare	projects.php:28	INSERT INTO project_members (project_id, user_id, project_role) VALUES (?,?,'Owner')
+000001	prepare	projects.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	projects.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	projects.php:52	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	projects.php:53	SELECT * FROM v_defect_summary_by_project WHERE project_id IN (?,?,?,?) ORDER BY project_key
+000005	prepare	projects.php:55	SELECT project_id, name FROM components WHERE project_id IN (?,?,?,?) ORDER BY name
+000006	prepare	projects.php:57	SELECT m.project_id, u.display_name, u.role FROM project_members m JOIN users u ON u.user_id = m.user_id WHERE m.project_id IN (?,?,?,?) ORDER BY u.display_name
+000007	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?,?) ORDER BY name
+000001	prepare	projects.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	projects.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	projects.php:35	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	projects.php:37	SELECT COUNT(*) FROM components WHERE project_id = ? AND name = ?
+000005	prepare	projects.php:38	INSERT INTO components (project_id, name) VALUES (?,?)
+000001	prepare	defect_new.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect_new.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	includes/layout.php:80	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?,?) ORDER BY name
+000005	prepare	defect_new.php:71	SELECT c.component_id, CONCAT(p.project_key, ' / ', c.name) AS label FROM components c JOIN projects p ON p.project_id = c.project_id WHERE c.project_id IN (?,?,?,?) ORDER BY p.project_key, c.name
+000001	prepare	defect_new.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect_new.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	includes/layout.php:80	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?,?) ORDER BY name
+000005	prepare	defect_new.php:71	SELECT c.component_id, CONCAT(p.project_key, ' / ', c.name) AS label FROM components c JOIN projects p ON p.project_id = c.project_id WHERE c.project_id IN (?,?,?,?) ORDER BY p.project_key, c.name
+000001	prepare	defect_new.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect_new.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	includes/layout.php:80	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?,?) ORDER BY name
+000005	prepare	defect_new.php:71	SELECT c.component_id, CONCAT(p.project_key, ' / ', c.name) AS label FROM components c JOIN projects p ON p.project_id = c.project_id WHERE c.project_id IN (?,?,?,?) ORDER BY p.project_key, c.name
+000001	prepare	defect_new.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect_new.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	includes/layout.php:80	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?,?) ORDER BY name
+000005	prepare	defect_new.php:71	SELECT c.component_id, CONCAT(p.project_key, ' / ', c.name) AS label FROM components c JOIN projects p ON p.project_id = c.project_id WHERE c.project_id IN (?,?,?,?) ORDER BY p.project_key, c.name
+000001	prepare	defect_new.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect_new.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	includes/layout.php:80	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?,?) ORDER BY name
+000005	prepare	defect_new.php:71	SELECT c.component_id, CONCAT(p.project_key, ' / ', c.name) AS label FROM components c JOIN projects p ON p.project_id = c.project_id WHERE c.project_id IN (?,?,?,?) ORDER BY p.project_key, c.name
+000001	prepare	defect_new.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect_new.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	includes/layout.php:80	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?,?) ORDER BY name
+000005	prepare	defect_new.php:71	SELECT c.component_id, CONCAT(p.project_key, ' / ', c.name) AS label FROM components c JOIN projects p ON p.project_id = c.project_id WHERE c.project_id IN (?,?,?,?) ORDER BY p.project_key, c.name
+000001	prepare	defect_new.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect_new.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	includes/layout.php:80	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?,?) ORDER BY name
+000005	prepare	defect_new.php:34	SELECT COUNT(*) FROM components WHERE component_id = ? AND project_id = ?
+000006	prepare	defect_new.php:71	SELECT c.component_id, CONCAT(p.project_key, ' / ', c.name) AS label FROM components c JOIN projects p ON p.project_id = c.project_id WHERE c.project_id IN (?,?,?,?) ORDER BY p.project_key, c.name
+000001	prepare	defect_new.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect_new.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	includes/layout.php:80	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?,?) ORDER BY name
+000005	prepare	defect_new.php:71	SELECT c.component_id, CONCAT(p.project_key, ' / ', c.name) AS label FROM components c JOIN projects p ON p.project_id = c.project_id WHERE c.project_id IN (?,?,?,?) ORDER BY p.project_key, c.name
+000001	prepare	defect_new.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect_new.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	includes/layout.php:80	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?,?) ORDER BY name
+000005	prepare	includes/workflow.php:127	SELECT defect_id, defect_key, title, status FROM defects WHERE project_id = ? AND title_norm = ? AND defects.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') LIMIT 5
+000006	prepare	defect_new.php:49	INSERT INTO defects (defect_key, project_id, component_id, reporter_id, title, title_norm, description, reproduction_steps, expected_result, actual_result, environment, severity, priority, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'New')
+000007	prepare	defect_new.php:58	UPDATE defects SET defect_key = ? WHERE defect_id = ?
+000008	prepare	defect_new.php:59	INSERT INTO defect_history (defect_id, actor_id, event_type, old_value, new_value, note) VALUES (?,?,?,?,?,?)
+000001	prepare	defect_new.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect_new.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	includes/layout.php:80	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?,?) ORDER BY name
+000005	prepare	defect_new.php:71	SELECT c.component_id, CONCAT(p.project_key, ' / ', c.name) AS label FROM components c JOIN projects p ON p.project_id = c.project_id WHERE c.project_id IN (?,?,?,?) ORDER BY p.project_key, c.name
+000001	prepare	defect_new.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect_new.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	includes/layout.php:80	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?,?) ORDER BY name
+000005	prepare	includes/workflow.php:127	SELECT defect_id, defect_key, title, status FROM defects WHERE project_id = ? AND title_norm = ? AND defects.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') LIMIT 5
+000006	prepare	defect_new.php:71	SELECT c.component_id, CONCAT(p.project_key, ' / ', c.name) AS label FROM components c JOIN projects p ON p.project_id = c.project_id WHERE c.project_id IN (?,?,?,?) ORDER BY p.project_key, c.name
+000001	prepare	defect_new.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect_new.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	includes/layout.php:80	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?,?) ORDER BY name
+000005	prepare	defect_new.php:71	SELECT c.component_id, CONCAT(p.project_key, ' / ', c.name) AS label FROM components c JOIN projects p ON p.project_id = c.project_id WHERE c.project_id IN (?,?,?,?) ORDER BY p.project_key, c.name
+000001	prepare	defect_new.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect_new.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	includes/layout.php:80	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?,?) ORDER BY name
+000005	prepare	includes/workflow.php:127	SELECT defect_id, defect_key, title, status FROM defects WHERE project_id = ? AND title_norm = ? AND defects.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') LIMIT 5
+000006	prepare	defect_new.php:49	INSERT INTO defects (defect_key, project_id, component_id, reporter_id, title, title_norm, description, reproduction_steps, expected_result, actual_result, environment, severity, priority, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'New')
+000007	prepare	defect_new.php:58	UPDATE defects SET defect_key = ? WHERE defect_id = ?
+000008	prepare	defect_new.php:59	INSERT INTO defect_history (defect_id, actor_id, event_type, old_value, new_value, note) VALUES (?,?,?,?,?,?)
+000001	prepare	login.php:21	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	login.php:21	SELECT user_id, password_hash FROM users WHERE email = ? AND is_active = 1
+000001	prepare	admin.php:8	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	admin.php:8	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	admin.php:77	SELECT user_id, display_name, email, role, is_active, created_at FROM users ORDER BY user_id
+000004	prepare	admin.php:79	SELECT project_id, CONCAT(project_key, ' · ', name) AS l FROM projects ORDER BY project_key
+000005	prepare	admin.php:82	SELECT m.project_id, m.user_id, u.display_name, p.project_key FROM project_members m JOIN users u ON u.user_id = m.user_id JOIN projects p ON p.project_id = m.project_id ORDER BY p.project_key, u.display_name
+000006	prepare	admin.php:89	SELECT h.history_id, h.event_type, h.old_value, h.new_value, h.note, h.created_at, d.defect_id, d.defect_key, a.display_name AS actor FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id JOIN users a ON a.user_id = h.actor_id ORDER BY h.created_at DESC, h.history_id DESC LIMIT 60
+000007	prepare	admin.php:92	SELECT DISTINCT event_type FROM defect_history ORDER BY event_type
+000001	prepare	admin.php:8	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	admin.php:8	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	admin.php:77	SELECT user_id, display_name, email, role, is_active, created_at FROM users ORDER BY user_id
+000004	prepare	admin.php:79	SELECT project_id, CONCAT(project_key, ' · ', name) AS l FROM projects ORDER BY project_key
+000005	prepare	admin.php:82	SELECT m.project_id, m.user_id, u.display_name, p.project_key FROM project_members m JOIN users u ON u.user_id = m.user_id JOIN projects p ON p.project_id = m.project_id ORDER BY p.project_key, u.display_name
+000006	prepare	admin.php:89	SELECT h.history_id, h.event_type, h.old_value, h.new_value, h.note, h.created_at, d.defect_id, d.defect_key, a.display_name AS actor FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id JOIN users a ON a.user_id = h.actor_id ORDER BY h.created_at DESC, h.history_id DESC LIMIT 60
+000007	prepare	admin.php:92	SELECT DISTINCT event_type FROM defect_history ORDER BY event_type
+000001	prepare	admin.php:8	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	admin.php:8	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	admin.php:41	SELECT COUNT(*) FROM users WHERE user_id = ?
+000004	prepare	admin.php:41	SELECT COUNT(*) FROM projects WHERE project_id = ?
+000005	prepare	admin.php:44	SELECT COUNT(*) FROM project_members WHERE project_id = ? AND user_id = ?
+000006	prepare	admin.php:45	INSERT INTO project_members (project_id, user_id, project_role) VALUES (?,?,'Member')
+000001	prepare	admin.php:8	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	admin.php:8	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	admin.php:41	SELECT COUNT(*) FROM users WHERE user_id = ?
+000004	prepare	admin.php:41	SELECT COUNT(*) FROM projects WHERE project_id = ?
+000005	prepare	admin.php:44	SELECT COUNT(*) FROM project_members WHERE project_id = ? AND user_id = ?
+000006	prepare	admin.php:45	INSERT INTO project_members (project_id, user_id, project_role) VALUES (?,?,'Member')
+000001	prepare	login.php:21	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	login.php:21	SELECT user_id, password_hash FROM users WHERE email = ? AND is_active = 1
+000001	prepare	defect.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	defect.php:9	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	defect.php:9	SELECT d.* FROM defects d WHERE d.defect_id = ? AND d.project_id IN (?,?)
+000001	prepare	defects.php:6	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defects.php:6	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	defects.php:7	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	defects.php:55	SELECT COUNT(*) FROM defects d WHERE d.project_id IN (?,?)
+000005	prepare	defects.php:61	SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?) ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 0
+000006	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?) ORDER BY name
+000007	prepare	defects.php:72	SELECT component_id, CONCAT(name) AS label FROM components WHERE project_id IN (?,?) ORDER BY name
+000008	prepare	defects.php:76	SELECT u.user_id, u.display_name FROM users u WHERE u.role = 'Developer' AND u.is_active = 1 AND u.user_id IN (SELECT m.user_id FROM project_members m WHERE m.project_id IN (?,?)) ORDER BY u.display_name
+000001	prepare	qa.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	qa.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000001	prepare	defects.php:6	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defects.php:6	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	defects.php:7	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	defects.php:55	SELECT COUNT(*) FROM defects d WHERE d.project_id IN (?,?)
+000005	prepare	defects.php:61	SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?) ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 0
+000006	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?) ORDER BY name
+000007	prepare	defects.php:72	SELECT component_id, CONCAT(name) AS label FROM components WHERE project_id IN (?,?) ORDER BY name
+000008	prepare	defects.php:76	SELECT u.user_id, u.display_name FROM users u WHERE u.role = 'Developer' AND u.is_active = 1 AND u.user_id IN (SELECT m.user_id FROM project_members m WHERE m.project_id IN (?,?)) ORDER BY u.display_name
+000001	prepare	qa.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	qa.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000001	prepare	defect.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	defect.php:9	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	defect.php:9	SELECT d.* FROM defects d WHERE d.defect_id = ? AND d.project_id IN (?,?)
+000005	prepare	defect.php:161	SELECT d.*, p.project_key, p.name AS project_name, c.name AS component, rep.display_name AS reporter, asg.display_name AS assignee, tr.version AS target_version, dr.version AS found_in_version FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id JOIN users rep ON rep.user_id = d.reporter_id LEFT JOIN users asg ON asg.user_id = d.assignee_id LEFT JOIN releases tr ON tr.release_id = d.target_release_id LEFT JOIN releases dr ON dr.release_id = d.discovered_release_id WHERE d.defect_id = ?
+000006	prepare	defect.php:170	SELECT h.*, a.display_name AS actor FROM defect_history h JOIN users a ON a.user_id = h.actor_id WHERE h.defect_id = ? ORDER BY h.created_at DESC, h.history_id DESC
+000007	prepare	defect.php:172	SELECT f.*, u.display_name AS developer FROM fix_attempts f JOIN users u ON u.user_id = f.developer_id WHERE f.defect_id = ? ORDER BY f.submitted_at DESC, f.fix_id DESC
+000008	prepare	defect.php:174	SELECT r.*, t.title AS case_title, u.display_name AS tester FROM test_runs r JOIN test_cases t ON t.test_case_id = r.test_case_id JOIN users u ON u.user_id = r.tester_id WHERE r.defect_id = ? ORDER BY r.executed_at DESC, r.test_run_id DESC
+000009	prepare	defect.php:177	SELECT c.*, u.display_name AS author, u.role FROM comments c JOIN users u ON u.user_id = c.author_id WHERE c.defect_id = ? ORDER BY c.created_at ASC, c.comment_id ASC
+000001	prepare	defect.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	defect.php:9	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	defect.php:9	SELECT d.* FROM defects d WHERE d.defect_id = ? AND d.project_id IN (?,?)
+000005	prepare	defect.php:27	SELECT * FROM defects WHERE defect_id = ? FOR UPDATE
+000006	prepare	defect.php:37	INSERT INTO comments (defect_id, author_id, body) VALUES (?,?,?)
+000001	prepare	defect.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	defect.php:9	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	defect.php:9	SELECT d.* FROM defects d WHERE d.defect_id = ? AND d.project_id IN (?,?)
+000005	prepare	defect.php:161	SELECT d.*, p.project_key, p.name AS project_name, c.name AS component, rep.display_name AS reporter, asg.display_name AS assignee, tr.version AS target_version, dr.version AS found_in_version FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id JOIN users rep ON rep.user_id = d.reporter_id LEFT JOIN users asg ON asg.user_id = d.assignee_id LEFT JOIN releases tr ON tr.release_id = d.target_release_id LEFT JOIN releases dr ON dr.release_id = d.discovered_release_id WHERE d.defect_id = ?
+000006	prepare	defect.php:170	SELECT h.*, a.display_name AS actor FROM defect_history h JOIN users a ON a.user_id = h.actor_id WHERE h.defect_id = ? ORDER BY h.created_at DESC, h.history_id DESC
+000007	prepare	defect.php:172	SELECT f.*, u.display_name AS developer FROM fix_attempts f JOIN users u ON u.user_id = f.developer_id WHERE f.defect_id = ? ORDER BY f.submitted_at DESC, f.fix_id DESC
+000008	prepare	defect.php:174	SELECT r.*, t.title AS case_title, u.display_name AS tester FROM test_runs r JOIN test_cases t ON t.test_case_id = r.test_case_id JOIN users u ON u.user_id = r.tester_id WHERE r.defect_id = ? ORDER BY r.executed_at DESC, r.test_run_id DESC
+000009	prepare	defect.php:177	SELECT c.*, u.display_name AS author, u.role FROM comments c JOIN users u ON u.user_id = c.author_id WHERE c.defect_id = ? ORDER BY c.created_at ASC, c.comment_id ASC
+000001	prepare	login.php:21	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	login.php:21	SELECT user_id, password_hash FROM users WHERE email = ? AND is_active = 1
+000001	prepare	defect.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	defect.php:9	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	defect.php:9	SELECT d.* FROM defects d WHERE d.defect_id = ? AND d.project_id IN (?,?,?,?)
+000005	prepare	defect.php:161	SELECT d.*, p.project_key, p.name AS project_name, c.name AS component, rep.display_name AS reporter, asg.display_name AS assignee, tr.version AS target_version, dr.version AS found_in_version FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id JOIN users rep ON rep.user_id = d.reporter_id LEFT JOIN users asg ON asg.user_id = d.assignee_id LEFT JOIN releases tr ON tr.release_id = d.target_release_id LEFT JOIN releases dr ON dr.release_id = d.discovered_release_id WHERE d.defect_id = ?
+000006	prepare	defect.php:170	SELECT h.*, a.display_name AS actor FROM defect_history h JOIN users a ON a.user_id = h.actor_id WHERE h.defect_id = ? ORDER BY h.created_at DESC, h.history_id DESC
+000007	prepare	defect.php:172	SELECT f.*, u.display_name AS developer FROM fix_attempts f JOIN users u ON u.user_id = f.developer_id WHERE f.defect_id = ? ORDER BY f.submitted_at DESC, f.fix_id DESC
+000008	prepare	defect.php:174	SELECT r.*, t.title AS case_title, u.display_name AS tester FROM test_runs r JOIN test_cases t ON t.test_case_id = r.test_case_id JOIN users u ON u.user_id = r.tester_id WHERE r.defect_id = ? ORDER BY r.executed_at DESC, r.test_run_id DESC
+000009	prepare	defect.php:177	SELECT c.*, u.display_name AS author, u.role FROM comments c JOIN users u ON u.user_id = c.author_id WHERE c.defect_id = ? ORDER BY c.created_at ASC, c.comment_id ASC
+000010	prepare	defect.php:269	SELECT u.user_id, u.display_name FROM users u JOIN project_members m ON m.user_id = u.user_id WHERE m.project_id = ? AND u.role = 'Developer' AND u.is_active = 1 ORDER BY u.display_name
+000011	prepare	defect.php:271	SELECT component_id, name FROM components WHERE project_id = ? ORDER BY name
+000012	prepare	defect.php:272	SELECT release_id, CONCAT(version, ' (', status, ')') AS l FROM releases WHERE project_id = ? AND (status IN ('Planned','In QA') OR release_id = ?) ORDER BY version
+000013	prepare	defect.php:319	SELECT release_id, version FROM releases WHERE project_id = ? AND status = 'Released' ORDER BY released_at DESC
+000001	prepare	defect.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	defect.php:9	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	defect.php:9	SELECT d.* FROM defects d WHERE d.defect_id = ? AND d.project_id IN (?,?,?,?)
+000005	prepare	defect.php:27	SELECT * FROM defects WHERE defect_id = ? FOR UPDATE
+000006	prepare	defect.php:84	INSERT INTO defect_history (defect_id, actor_id, event_type, old_value, new_value, note) VALUES (?,?,?,?,?,?)
+000007	prepare	defect.php:85	INSERT INTO defect_history (defect_id, actor_id, event_type, old_value, new_value, note) VALUES (?,?,?,?,?,?)
+000008	prepare	defect.php:96	UPDATE defects SET severity=?, priority=?, assignee_id=?, component_id=?, target_release_id=? WHERE defect_id=?
+000009	prepare	defect.php:99	SELECT * FROM defects WHERE defect_id = ?
+000010	prepare	includes/workflow.php:99	UPDATE defects SET status = ?, closed_at = NULL WHERE defect_id = ? AND status = ?
+000011	prepare	includes/workflow.php:108	INSERT INTO defect_history (defect_id, actor_id, event_type, old_value, new_value, note) VALUES (?,?,?,?,?,?)
+000012	prepare	defect.php:102	SELECT * FROM defects WHERE defect_id = ?
+000001	prepare	defect.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	defect.php:9	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	defect.php:9	SELECT d.* FROM defects d WHERE d.defect_id = ? AND d.project_id IN (?,?,?,?)
+000005	prepare	defect.php:27	SELECT * FROM defects WHERE defect_id = ? FOR UPDATE
+000006	prepare	defect.php:69	SELECT COUNT(*) FROM users u JOIN project_members m ON m.user_id = u.user_id WHERE u.user_id = ? AND u.role = 'Developer' AND u.is_active = 1 AND m.project_id = ?
+000007	prepare	defect.php:80	SELECT display_name FROM users WHERE user_id = ?
+000008	prepare	defect.php:82	INSERT INTO defect_history (defect_id, actor_id, event_type, old_value, new_value, note) VALUES (?,?,?,?,?,?)
+000009	prepare	defect.php:96	UPDATE defects SET severity=?, priority=?, assignee_id=?, component_id=?, target_release_id=? WHERE defect_id=?
+000010	prepare	defect.php:99	SELECT * FROM defects WHERE defect_id = ?
+000011	prepare	includes/workflow.php:99	UPDATE defects SET status = ?, closed_at = NULL WHERE defect_id = ? AND status = ?
+000012	prepare	includes/workflow.php:108	INSERT INTO defect_history (defect_id, actor_id, event_type, old_value, new_value, note) VALUES (?,?,?,?,?,?)
+000001	prepare	defect.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	defect.php:9	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	defect.php:9	SELECT d.* FROM defects d WHERE d.defect_id = ? AND d.project_id IN (?,?,?,?)
+000005	prepare	defect.php:161	SELECT d.*, p.project_key, p.name AS project_name, c.name AS component, rep.display_name AS reporter, asg.display_name AS assignee, tr.version AS target_version, dr.version AS found_in_version FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id JOIN users rep ON rep.user_id = d.reporter_id LEFT JOIN users asg ON asg.user_id = d.assignee_id LEFT JOIN releases tr ON tr.release_id = d.target_release_id LEFT JOIN releases dr ON dr.release_id = d.discovered_release_id WHERE d.defect_id = ?
+000006	prepare	defect.php:170	SELECT h.*, a.display_name AS actor FROM defect_history h JOIN users a ON a.user_id = h.actor_id WHERE h.defect_id = ? ORDER BY h.created_at DESC, h.history_id DESC
+000007	prepare	defect.php:172	SELECT f.*, u.display_name AS developer FROM fix_attempts f JOIN users u ON u.user_id = f.developer_id WHERE f.defect_id = ? ORDER BY f.submitted_at DESC, f.fix_id DESC
+000008	prepare	defect.php:174	SELECT r.*, t.title AS case_title, u.display_name AS tester FROM test_runs r JOIN test_cases t ON t.test_case_id = r.test_case_id JOIN users u ON u.user_id = r.tester_id WHERE r.defect_id = ? ORDER BY r.executed_at DESC, r.test_run_id DESC
+000009	prepare	defect.php:177	SELECT c.*, u.display_name AS author, u.role FROM comments c JOIN users u ON u.user_id = c.author_id WHERE c.defect_id = ? ORDER BY c.created_at ASC, c.comment_id ASC
+000010	prepare	defect.php:269	SELECT u.user_id, u.display_name FROM users u JOIN project_members m ON m.user_id = u.user_id WHERE m.project_id = ? AND u.role = 'Developer' AND u.is_active = 1 ORDER BY u.display_name
+000011	prepare	defect.php:271	SELECT component_id, name FROM components WHERE project_id = ? ORDER BY name
+000012	prepare	defect.php:272	SELECT release_id, CONCAT(version, ' (', status, ')') AS l FROM releases WHERE project_id = ? AND (status IN ('Planned','In QA') OR release_id = ?) ORDER BY version
+000013	prepare	defect.php:319	SELECT release_id, version FROM releases WHERE project_id = ? AND status = 'Released' ORDER BY released_at DESC
+000001	prepare	login.php:21	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	login.php:21	SELECT user_id, password_hash FROM users WHERE email = ? AND is_active = 1
+000001	prepare	defect_new.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect_new.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000001	prepare	admin.php:8	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	admin.php:8	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000001	prepare	defect.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	defect.php:9	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	defect.php:9	SELECT d.* FROM defects d WHERE d.defect_id = ? AND d.project_id IN (?,?,?) AND (d.assignee_id = ? OR d.reporter_id = ?)
+000005	prepare	defect.php:161	SELECT d.*, p.project_key, p.name AS project_name, c.name AS component, rep.display_name AS reporter, asg.display_name AS assignee, tr.version AS target_version, dr.version AS found_in_version FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id JOIN users rep ON rep.user_id = d.reporter_id LEFT JOIN users asg ON asg.user_id = d.assignee_id LEFT JOIN releases tr ON tr.release_id = d.target_release_id LEFT JOIN releases dr ON dr.release_id = d.discovered_release_id WHERE d.defect_id = ?
+000006	prepare	defect.php:170	SELECT h.*, a.display_name AS actor FROM defect_history h JOIN users a ON a.user_id = h.actor_id WHERE h.defect_id = ? ORDER BY h.created_at DESC, h.history_id DESC
+000007	prepare	defect.php:172	SELECT f.*, u.display_name AS developer FROM fix_attempts f JOIN users u ON u.user_id = f.developer_id WHERE f.defect_id = ? ORDER BY f.submitted_at DESC, f.fix_id DESC
+000008	prepare	defect.php:174	SELECT r.*, t.title AS case_title, u.display_name AS tester FROM test_runs r JOIN test_cases t ON t.test_case_id = r.test_case_id JOIN users u ON u.user_id = r.tester_id WHERE r.defect_id = ? ORDER BY r.executed_at DESC, r.test_run_id DESC
+000009	prepare	defect.php:177	SELECT c.*, u.display_name AS author, u.role FROM comments c JOIN users u ON u.user_id = c.author_id WHERE c.defect_id = ? ORDER BY c.created_at ASC, c.comment_id ASC
+000001	prepare	defect.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	defect.php:9	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	defect.php:9	SELECT d.* FROM defects d WHERE d.defect_id = ? AND d.project_id IN (?,?,?) AND (d.assignee_id = ? OR d.reporter_id = ?)
+000005	prepare	defect.php:27	SELECT * FROM defects WHERE defect_id = ? FOR UPDATE
+000006	prepare	includes/workflow.php:99	UPDATE defects SET status = ?, closed_at = NULL WHERE defect_id = ? AND status = ?
+000007	prepare	includes/workflow.php:108	INSERT INTO defect_history (defect_id, actor_id, event_type, old_value, new_value, note) VALUES (?,?,?,?,?,?)
+000001	prepare	defect.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	defect.php:9	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	defect.php:9	SELECT d.* FROM defects d WHERE d.defect_id = ? AND d.project_id IN (?,?,?) AND (d.assignee_id = ? OR d.reporter_id = ?)
+000005	prepare	defect.php:27	SELECT * FROM defects WHERE defect_id = ? FOR UPDATE
+000006	prepare	defect.php:125	INSERT INTO fix_attempts (defect_id, developer_id, summary, version_reference, status) VALUES (?,?,?,?,'Submitted')
+000007	prepare	defect.php:127	INSERT INTO defect_history (defect_id, actor_id, event_type, old_value, new_value, note) VALUES (?,?,?,?,?,?)
+000008	prepare	includes/workflow.php:99	UPDATE defects SET status = ?, closed_at = NULL WHERE defect_id = ? AND status = ?
+000009	prepare	includes/workflow.php:108	INSERT INTO defect_history (defect_id, actor_id, event_type, old_value, new_value, note) VALUES (?,?,?,?,?,?)
+000001	prepare	defect.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	defect.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	defect.php:9	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	defect.php:9	SELECT d.* FROM defects d WHERE d.defect_id = ? AND d.project_id IN (?,?,?) AND (d.assignee_id = ? OR d.reporter_id = ?)
+000005	prepare	defect.php:161	SELECT d.*, p.project_key, p.name AS project_name, c.name AS component, rep.display_name AS reporter, asg.display_name AS assignee, tr.version AS target_version, dr.version AS found_in_version FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id JOIN users rep ON rep.user_id = d.reporter_id LEFT JOIN users asg ON asg.user_id = d.assignee_id LEFT JOIN releases tr ON tr.release_id = d.target_release_id LEFT JOIN releases dr ON dr.release_id = d.discovered_release_id WHERE d.defect_id = ?
+000006	prepare	defect.php:170	SELECT h.*, a.display_name AS actor FROM defect_history h JOIN users a ON a.user_id = h.actor_id WHERE h.defect_id = ? ORDER BY h.created_at DESC, h.history_id DESC
+000007	prepare	defect.php:172	SELECT f.*, u.display_name AS developer FROM fix_attempts f JOIN users u ON u.user_id = f.developer_id WHERE f.defect_id = ? ORDER BY f.submitted_at DESC, f.fix_id DESC
+000008	prepare	defect.php:174	SELECT r.*, t.title AS case_title, u.display_name AS tester FROM test_runs r JOIN test_cases t ON t.test_case_id = r.test_case_id JOIN users u ON u.user_id = r.tester_id WHERE r.defect_id = ? ORDER BY r.executed_at DESC, r.test_run_id DESC
+000009	prepare	defect.php:177	SELECT c.*, u.display_name AS author, u.role FROM comments c JOIN users u ON u.user_id = c.author_id WHERE c.defect_id = ? ORDER BY c.created_at ASC, c.comment_id ASC
+000001	prepare	login.php:21	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	login.php:21	SELECT user_id, password_hash FROM users WHERE email = ? AND is_active = 1
+000001	prepare	qa.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	qa.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	includes/layout.php:80	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?) ORDER BY name
+000005	prepare	qa.php:158	SELECT tc.test_case_id, CONCAT('TC-', tc.test_case_id, ' · ', p.project_key, ' · ', tc.title) AS l FROM test_cases tc JOIN projects p ON p.project_id = tc.project_id WHERE tc.is_active = 1 AND tc.project_id IN (?,?,?) ORDER BY tc.test_case_id
+000006	prepare	qa.php:161	SELECT d.defect_id, CONCAT(d.defect_key, ' [', d.status, '] ', d.title) AS l FROM defects d WHERE d.project_id IN (?,?,?) AND d.status IN ('In Progress','Ready for QA','Verified','Closed','Reopened') ORDER BY (d.status = 'Ready for QA') DESC, d.defect_id DESC
+000001	prepare	qa.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	qa.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	includes/layout.php:80	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?) ORDER BY name
+000005	prepare	qa.php:158	SELECT tc.test_case_id, CONCAT('TC-', tc.test_case_id, ' · ', p.project_key, ' · ', tc.title) AS l FROM test_cases tc JOIN projects p ON p.project_id = tc.project_id WHERE tc.is_active = 1 AND tc.project_id IN (?,?,?) ORDER BY tc.test_case_id
+000006	prepare	qa.php:161	SELECT d.defect_id, CONCAT(d.defect_key, ' [', d.status, '] ', d.title) AS l FROM defects d WHERE d.project_id IN (?,?,?) AND d.status IN ('In Progress','Ready for QA','Verified','Closed','Reopened') ORDER BY (d.status = 'Ready for QA') DESC, d.defect_id DESC
+000001	prepare	qa.php:7	SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)
+000002	prepare	qa.php:7	SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1
+000003	prepare	includes/layout.php:80	SELECT project_id FROM project_members WHERE user_id = ?
+000004	prepare	includes/layout.php:82	SELECT project_id, CONCAT(project_key, ' – ', name) AS label FROM projects WHERE project_id IN (?,?,?) ORDER BY name

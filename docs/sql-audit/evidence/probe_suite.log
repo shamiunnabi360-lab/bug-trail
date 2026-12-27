@@ -1,0 +1,56 @@
+PASS  TC-06 6th login attempt within 30s throttled even with correct password
+PASS  TC-09 admin forged transition rejected, status stays New
+PASS  TC-09 admin write attempt left no history row
+PASS  TC-10 developer triage rejected with role error, severity unchanged
+PASS  TC-11 reporter fix rejected, no fix_attempts row
+PASS  TC-12 PM forced off tab=run (no "Record a test run" form)
+PASS  TC-14 manager projects page equals SQL membership set
+PASS  TC-15 developer list equals assigned-or-reported SQL set
+PASS  TC-15 other developer's defect -> 404 for omar
+PASS  TC-17 non-member filing rejected, no row
+PASS  TC-60 search payload stays literal: '\' OR 1=1 -- '
+PASS  TC-60 search payload stays literal: '%'
+PASS  TC-60 search payload stays literal: '\\'
+PASS  TC-60 search payload stays literal: 'login'
+PASS  TC-61 markup escaped as text, script never raw
+PASS  TC-26 200-char title accepted at exactly 200
+PASS  TC-29a environment 200 chars accepted
+PASS  TC-29b environment 201 chars rejected
+PASS  TC-31a 6000-char description rejected
+PASS  TC-31b 2500-char comment rejected
+PASS  TC-31c 6000-char fix summary rejected
+PASS  TC-22b empty comment rejected
+PASS  TC-21a reporter edits own New defect (302 + row + 1 history row)
+PASS  TC-21b manager triage assigns Omar
+PASS  TC-21c reporter edit rejected after triage
+PASS  TC-19b duplicate component rejected
+PASS  TC-24 10-char project key accepted at exactly 10
+PASS  TC-25b lowercase key normalised to AB2 and accepted (strtoupper by design)
+PASS  TC-13 release in not-owned project rejected, no row
+PASS  TC-20a create 9.9.0 Planned, released_at NULL
+PASS  TC-20b releasing CP 1.1.0 blocked (3 unresolved High/Critical)
+PASS  TC-20c override releases 1.1.0 with released_at
+PASS  TC-20d released version is locked
+PASS  TC-49 releases page renders v_release_readiness counts
+PASS  TC-50a unchanged triage save writes no history
+PASS  TC-50b priority-only change writes exactly one row
+PASS  TC-42a developer cannot jump Ready-for-QA -> Closed (invalid transition)
+PASS  TC-42b QA cannot hand-verify (only a QA run can)
+PASS  TC-42c rejected moves wrote no history rows
+PASS  TC-43 QA Fail -> In Progress + latest fix Failed
+PASS  TC-44 closed defect reopened by failed QA run
+PASS  TC-45 Pass on Reopened defect leaves status unchanged (run stored, no status_change)
+PASS  TC-46a reopen without note rejected
+PASS  TC-46b reopen with note succeeds
+PASS  TC-47a Duplicate without note rejected
+PASS  TC-47b Duplicate with note sets closed_at
+PASS  TC-48 escape marks defect with release + history
+PASS  TC-30a 200-char test-case title accepted
+PASS  TC-30b 201-char test-case title rejected
+PASS  TC-51 audit filter by defect key narrows rows
+PASS  TC-08 deactivated user cannot sign in (generic error)
+PASS  TC-23a self-deactivation rejected
+PASS  TC-23b deactivate/reactivate keeps audit rows, ends active
+PASS  TC-03 admin reset restores seed (7 users / 3 projects / 17 defects / 13 members)
+
+==== 54 passed, 0 failed ====

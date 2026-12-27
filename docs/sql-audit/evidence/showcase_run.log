@@ -1,0 +1,432 @@
++-----------------+--------+
+| table_name      | engine |
++-----------------+--------+
+| attachments     | InnoDB |
+| comments        | InnoDB |
+| components      | InnoDB |
+| defects         | InnoDB |
+| defect_history  | InnoDB |
+| fix_attempts    | InnoDB |
+| projects        | InnoDB |
+| project_members | InnoDB |
+| releases        | InnoDB |
+| test_cases      | InnoDB |
+| test_runs       | InnoDB |
+| users           | InnoDB |
++-----------------+--------+
++-----------------------------+
+| table_name                  |
++-----------------------------+
+| v_defect_summary_by_project |
+| v_open_defects              |
+| v_qa_failure_summary        |
+| v_release_readiness         |
++-----------------------------+
++-----------------------+--------+----------------+-------------------------------------------------------------------------------------------+--------+------------------------+-------------------------------------------------------------------------------------------+----------------+----------------------+----------------------+--------------------+
+| Trigger               | Event  | Table          | Statement                                                                                 | Timing | Created                | sql_mode                                                                                  | Definer        | character_set_client | collation_connection | Database Collation |
++-----------------------+--------+----------------+-------------------------------------------------------------------------------------------+--------+------------------------+-------------------------------------------------------------------------------------------+----------------+----------------------+----------------------+--------------------+
+| trg_history_no_update | UPDATE | defect_history | SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'defect_history is immutable: UPDATE rejected' | BEFORE | 2026-10-31 23:38:55.26 | STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION | root@localhost | cp850                | cp850_general_ci     | utf8mb4_unicode_ci |
+| trg_history_no_delete | DELETE | defect_history | SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'defect_history is immutable: DELETE rejected' | BEFORE | 2026-10-31 23:38:55.27 | STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION | root@localhost | cp850                | cp850_general_ci     | utf8mb4_unicode_ci |
++-----------------------+--------+----------------+-------------------------------------------------------------------------------------------+--------+------------------------+-------------------------------------------------------------------------------------------+----------------+----------------------+----------------------+--------------------+
++-----------------+-------------------------------+----------------------------------+-----------------------+-------------------------+
+| table_name      | constraint_name               | fk_columns                       | referenced_table_name | ref_columns             |
++-----------------+-------------------------------+----------------------------------+-----------------------+-------------------------+
+| attachments     | fk_att_defect                 | defect_id                        | defects               | defect_id               |
+| attachments     | fk_att_user                   | uploaded_by                      | users                 | user_id                 |
+| comments        | fk_comments_author            | author_id                        | users                 | user_id                 |
+| comments        | fk_comments_defect            | defect_id                        | defects               | defect_id               |
+| components      | fk_components_project         | project_id                       | projects              | project_id              |
+| defects         | fk_defects_assignee           | assignee_id                      | users                 | user_id                 |
+| defects         | fk_defects_component          | component_id                     | components            | component_id            |
+| defects         | fk_defects_component_project  | component_id,project_id          | components            | component_id,project_id |
+| defects         | fk_defects_discovered         | discovered_release_id            | releases              | release_id              |
+| defects         | fk_defects_discovered_project | discovered_release_id,project_id | releases              | release_id,project_id   |
+| defects         | fk_defects_project            | project_id                       | projects              | project_id              |
+| defects         | fk_defects_project_assignee   | project_id,assignee_id           | project_members       | project_id,user_id      |
+| defects         | fk_defects_project_reporter   | project_id,reporter_id           | project_members       | project_id,user_id      |
+| defects         | fk_defects_reporter           | reporter_id                      | users                 | user_id                 |
+| defects         | fk_defects_target             | target_release_id                | releases              | release_id              |
+| defects         | fk_defects_target_project     | target_release_id,project_id     | releases              | release_id,project_id   |
+| defect_history  | fk_history_actor              | actor_id                         | users                 | user_id                 |
+| defect_history  | fk_history_defect             | defect_id                        | defects               | defect_id               |
+| fix_attempts    | fk_fix_defect                 | defect_id                        | defects               | defect_id               |
+| fix_attempts    | fk_fix_dev                    | developer_id                     | users                 | user_id                 |
+| projects        | fk_projects_creator           | created_by                       | users                 | user_id                 |
+| project_members | fk_pm_project                 | project_id                       | projects              | project_id              |
+| project_members | fk_pm_user                    | user_id                          | users                 | user_id                 |
+| releases        | fk_releases_project           | project_id                       | projects              | project_id              |
+| test_cases      | fk_tc_component               | component_id                     | components            | component_id            |
+| test_cases      | fk_tc_component_project       | component_id,project_id          | components            | component_id,project_id |
+| test_cases      | fk_tc_creator                 | created_by                       | users                 | user_id                 |
+| test_cases      | fk_tc_project                 | project_id                       | projects              | project_id              |
+| test_cases      | fk_tc_project_creator         | project_id,created_by            | project_members       | project_id,user_id      |
+| test_runs       | fk_runs_case                  | test_case_id                     | test_cases            | test_case_id            |
+| test_runs       | fk_runs_defect                | defect_id                        | defects               | defect_id               |
+| test_runs       | fk_runs_fix                   | fix_id                           | fix_attempts          | fix_id                  |
+| test_runs       | fk_runs_tester                | tester_id                        | users                 | user_id                 |
++-----------------+-------------------------------+----------------------------------+-----------------------+-------------------------+
++---------------------+
+| non_primary_indexes |
++---------------------+
+|                  36 |
++---------------------+
++------------------------------+------------+---------------------------------------+
+| index_name                   | non_unique | columns_in_index                      |
++------------------------------+------------+---------------------------------------+
+| fk_defects_target_project    |          1 | target_release_id,project_id          |
+| idx_defects_assignee         |          1 | assignee_id,status                    |
+| idx_defects_component        |          1 | component_id,project_id               |
+| idx_defects_discovered       |          1 | discovered_release_id,project_id      |
+| idx_defects_filter           |          1 | project_id,status,priority,created_at |
+| idx_defects_project_assignee |          1 | project_id,assignee_id                |
+| idx_defects_project_reporter |          1 | project_id,reporter_id                |
+| idx_defects_reporter         |          1 | reporter_id                           |
+| idx_defects_target           |          1 | target_release_id,severity,status     |
+| idx_defects_title_norm       |          1 | project_id,title_norm                 |
+| PRIMARY                      |          0 | defect_id                             |
+| uq_defects_key               |          0 | defect_key                            |
++------------------------------+------------+---------------------------------------+
++------------+----------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| table_name | constraint_name      | check_clause                                                                                                                                                                                     |
++------------+----------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| defects    | chk_defect_closed    | `status` in ('Closed','Duplicate','Not Reproducible','Won\'t Fix') and `closed_at` is not null or `status` not in ('Closed','Duplicate','Not Reproducible','Won\'t Fix') and `closed_at` is null |
+| defects    | chk_defect_escaped   | `is_escaped` in (0,1) and (`is_escaped` = 0 or `discovered_release_id` is not null)                                                                                                              |
+| releases   | chk_release_released | `status` = 'Released' and `released_at` is not null or `status` <> 'Released' and `released_at` is null                                                                                          |
+| test_cases | chk_tc_active        | `is_active` in (0,1)                                                                                                                                                                             |
+| test_runs  | chk_runs_result      | `result` in ('Pass','Fail','Blocked')                                                                                                                                                            |
+| users      | chk_users_active     | `is_active` in (0,1)                                                                                                                                                                             |
++------------+----------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
++-----------------------+------------------------------------------------------------------------------------------------------------------------------------------+-------------+---------------------+------------+-------------------------------+
+| column_name           | column_type                                                                                                                              | is_nullable | column_default      | column_key | extra                         |
++-----------------------+------------------------------------------------------------------------------------------------------------------------------------------+-------------+---------------------+------------+-------------------------------+
+| defect_id             | int(10) unsigned                                                                                                                         | NO          | NULL                | PRI        | auto_increment                |
+| defect_key            | varchar(12)                                                                                                                              | NO          | NULL                | UNI        |                               |
+| project_id            | int(10) unsigned                                                                                                                         | NO          | NULL                | MUL        |                               |
+| component_id          | int(10) unsigned                                                                                                                         | YES         | NULL                | MUL        |                               |
+| reporter_id           | int(10) unsigned                                                                                                                         | NO          | NULL                | MUL        |                               |
+| assignee_id           | int(10) unsigned                                                                                                                         | YES         | NULL                | MUL        |                               |
+| title                 | varchar(200)                                                                                                                             | NO          | NULL                |            |                               |
+| title_norm            | varchar(200)                                                                                                                             | NO          | NULL                |            |                               |
+| description           | text                                                                                                                                     | NO          | NULL                |            |                               |
+| reproduction_steps    | text                                                                                                                                     | YES         | NULL                |            |                               |
+| expected_result       | text                                                                                                                                     | YES         | NULL                |            |                               |
+| actual_result         | text                                                                                                                                     | YES         | NULL                |            |                               |
+| environment           | varchar(200)                                                                                                                             | YES         | NULL                |            |                               |
+| severity              | enum('Low','Medium','High','Critical')                                                                                                   | NO          | 'Medium'            |            |                               |
+| priority              | enum('Low','Medium','High','Urgent')                                                                                                     | NO          | 'Medium'            |            |                               |
+| status                | enum('New','Triaged','Assigned','In Progress','Ready for QA','Verified','Closed','Reopened','Duplicate','Not Reproducible','Won''t Fix') | NO          | 'New'               |            |                               |
+| target_release_id     | int(10) unsigned                                                                                                                         | YES         | NULL                | MUL        |                               |
+| is_escaped            | tinyint(1)                                                                                                                               | NO          | 0                   |            |                               |
+| discovered_release_id | int(10) unsigned                                                                                                                         | YES         | NULL                | MUL        |                               |
+| created_at            | datetime                                                                                                                                 | NO          | current_timestamp() |            |                               |
+| updated_at            | datetime                                                                                                                                 | NO          | current_timestamp() |            | on update current_timestamp() |
+| closed_at             | datetime                                                                                                                                 | YES         | NULL                |            |                               |
+| reopen_count          | int(10) unsigned                                                                                                                         | NO          | 0                   |            |                               |
++-----------------------+------------------------------------------------------------------------------------------------------------------------------------------+-------------+---------------------+------------+-------------------------------+
++------------+--------------------------------------------------+------------------+----------+----------+---------------------+
+| defect_key | title                                            | status           | severity | priority | created_at          |
++------------+--------------------------------------------------+------------------+----------+----------+---------------------+
+| BT-000009  | Duplicate charge when Pay is double-clicked      | Closed           | Critical | Urgent   | 2026-10-07 00:38:29 |
+| BT-000003  | Password reset link expires immediately          | In Progress      | Critical | Urgent   | 2026-10-20 00:38:29 |
+| BT-000007  | Session not invalidated after logout             | Ready for QA     | Critical | Urgent   | 2026-10-23 00:38:29 |
+| BT-000001  | Login fails with trailing space in email         | Closed           | High     | High     | 2026-08-23 00:38:29 |
+| BT-000014  | Checkout crashes on empty cart                   | Assigned         | High     | High     | 2026-10-23 00:38:29 |
+| BT-000010  | Coupon code accepts expired values               | In Progress      | High     | High     | 2026-10-24 00:38:29 |
+| BT-000005  | Grade page slow for large classes                | Triaged          | Medium   | High     | 2026-10-26 00:38:29 |
+| BT-000006  | Attendance report omits last row                 | Assigned         | High     | High     | 2026-10-27 00:38:29 |
+| BT-000002  | Grade export shows wrong decimal rounding        | Reopened         | Medium   | Medium   | 2026-09-12 00:38:29 |
+| BT-000008  | Email digest sent twice                          | Verified         | Medium   | Medium   | 2026-10-12 00:38:29 |
+| BT-000016  | Grade chart tooltip overlaps axis                | Ready for QA     | Low      | Medium   | 2026-10-24 00:38:29 |
+| BT-000017  | Remember-me cookie ignored after browser restart | Triaged          | Medium   | Medium   | 2026-10-28 00:38:29 |
+| BT-000011  | Refund amount not rounded to 2 decimals          | New              | Medium   | Medium   | 2026-10-31 00:38:29 |
+| BT-000012  | Refund email missing order id                    | Won't Fix        | Low      | Low      | 2026-09-22 00:38:29 |
+| BT-000015  | Refund status label shows raw code               | Not Reproducible | Low      | Low      | 2026-10-14 00:38:29 |
+| BT-000013  | Login page footer has a typo                     | Duplicate        | Low      | Low      | 2026-10-18 00:38:29 |
+| BT-000004  | Notification badge count not cleared             | New              | Low      | Low      | 2026-10-30 00:38:29 |
++------------+--------------------------------------------------+------------------+----------+----------+---------------------+
++------------+--------------------------------------------------+-------------+----------+
+| defect_key | title                                            | status      | priority |
++------------+--------------------------------------------------+-------------+----------+
+| BT-000003  | Password reset link expires immediately          | In Progress | Urgent   |
+| BT-000010  | Coupon code accepts expired values               | In Progress | High     |
+| BT-000005  | Grade page slow for large classes                | Triaged     | High     |
+| BT-000017  | Remember-me cookie ignored after browser restart | Triaged     | Medium   |
+| BT-000011  | Refund amount not rounded to 2 decimals          | New         | Medium   |
+| BT-000004  | Notification badge count not cleared             | New         | Low      |
++------------+--------------------------------------------------+-------------+----------+
++------------+------------------------------------------+--------------+
+| defect_key | title                                    | status       |
++------------+------------------------------------------+--------------+
+| BT-000001  | Login fails with trailing space in email | Closed       |
+| BT-000007  | Session not invalidated after logout     | Ready for QA |
+| BT-000013  | Login page footer has a typo             | Duplicate    |
++------------+------------------------------------------+--------------+
++------------+--------------------------------------------------+---------------------+
+| defect_key | title                                            | created_at          |
++------------+--------------------------------------------------+---------------------+
+| BT-000011  | Refund amount not rounded to 2 decimals          | 2026-10-31 00:38:29 |
+| BT-000004  | Notification badge count not cleared             | 2026-10-30 00:38:29 |
+| BT-000017  | Remember-me cookie ignored after browser restart | 2026-10-28 00:38:29 |
+| BT-000006  | Attendance report omits last row                 | 2026-10-27 00:38:29 |
+| BT-000005  | Grade page slow for large classes                | 2026-10-26 00:38:29 |
+| BT-000016  | Grade chart tooltip overlaps axis                | 2026-10-24 00:38:29 |
+| BT-000010  | Coupon code accepts expired values               | 2026-10-24 00:38:29 |
+| BT-000014  | Checkout crashes on empty cart                   | 2026-10-23 00:38:29 |
+| BT-000007  | Session not invalidated after logout             | 2026-10-23 00:38:29 |
+| BT-000003  | Password reset link expires immediately          | 2026-10-20 00:38:29 |
++------------+--------------------------------------------------+---------------------+
++------------+--------------------------------------------------+---------+------------+------------+
+| defect_key | title                                            | status  | unassigned | no_release |
++------------+--------------------------------------------------+---------+------------+------------+
+| BT-000004  | Notification badge count not cleared             | New     |          1 |          1 |
+| BT-000005  | Grade page slow for large classes                | Triaged |          1 |          0 |
+| BT-000011  | Refund amount not rounded to 2 decimals          | New     |          1 |          1 |
+| BT-000017  | Remember-me cookie ignored after browser restart | Triaged |          1 |          0 |
++------------+--------------------------------------------------+---------+------------+------------+
++-------------+------------------------------------------------+---------+-----------------+---------------------+
+| test_run_id | title                                          | result  | build_reference | executed_at         |
++-------------+------------------------------------------------+---------+-----------------+---------------------+
+|           6 | Grade chart tooltip stays inside plot          | Blocked | v1.1.0-b4       | 2026-10-31 00:38:29 |
+|           3 | Password reset link stays valid for 60 minutes | Fail    | v1.1.0-b2       | 2026-10-27 00:38:29 |
+|           4 | Digest email is sent exactly once              | Pass    | v1.1.0-b3       | 2026-10-24 00:38:29 |
+|           5 | Pay button cannot double-charge                | Pass    | v0.9.0-rc1      | 2026-10-20 00:38:29 |
+|           2 | Grade export keeps one decimal place           | Pass    | v1.0.0-rc3      | 2026-09-22 00:38:29 |
++-------------+------------------------------------------------+---------+-----------------+---------------------+
++------------+--------------------------------------------------+---------------+----------------------+-----------------+
+| defect_key | title                                            | project_name  | reporter             | assignee        |
++------------+--------------------------------------------------+---------------+----------------------+-----------------+
+| BT-000001  | Login fails with trailing space in email         | Campus Portal | Rafi Reporter (DEMO) | Omar Dev (DEMO) |
+| BT-000002  | Grade export shows wrong decimal rounding        | Campus Portal | Sara Reporter (DEMO) | Lina Dev (DEMO) |
+| BT-000003  | Password reset link expires immediately          | Campus Portal | Rafi Reporter (DEMO) | Omar Dev (DEMO) |
+| BT-000004  | Notification badge count not cleared             | Campus Portal | Sara Reporter (DEMO) | NULL            |
+| BT-000005  | Grade page slow for large classes                | Campus Portal | Rafi Reporter (DEMO) | NULL            |
+| BT-000006  | Attendance report omits last row                 | Campus Portal | Sara Reporter (DEMO) | Lina Dev (DEMO) |
+| BT-000007  | Session not invalidated after logout             | Campus Portal | Rafi Reporter (DEMO) | Omar Dev (DEMO) |
+| BT-000008  | Email digest sent twice                          | Campus Portal | Sara Reporter (DEMO) | Lina Dev (DEMO) |
+| BT-000009  | Duplicate charge when Pay is double-clicked      | Pay Gateway   | Rafi Reporter (DEMO) | Omar Dev (DEMO) |
+| BT-000010  | Coupon code accepts expired values               | Pay Gateway   | Sara Reporter (DEMO) | Lina Dev (DEMO) |
+| BT-000011  | Refund amount not rounded to 2 decimals          | Pay Gateway   | Rafi Reporter (DEMO) | NULL            |
+| BT-000012  | Refund email missing order id                    | Pay Gateway   | Sara Reporter (DEMO) | Omar Dev (DEMO) |
+| BT-000013  | Login page footer has a typo                     | Campus Portal | Rafi Reporter (DEMO) | NULL            |
+| BT-000014  | Checkout crashes on empty cart                   | Pay Gateway   | Rafi Reporter (DEMO) | Lina Dev (DEMO) |
+| BT-000015  | Refund status label shows raw code               | Pay Gateway   | Sara Reporter (DEMO) | NULL            |
+| BT-000016  | Grade chart tooltip overlaps axis                | Campus Portal | Rafi Reporter (DEMO) | Omar Dev (DEMO) |
+| BT-000017  | Remember-me cookie ignored after browser restart | Campus Portal | Sara Reporter (DEMO) | NULL            |
++------------+--------------------------------------------------+---------------+----------------------+-----------------+
++------------+--------------------------------------------------+-------------+---------------+----------------+----------------------+
+| defect_key | title                                            | project_key | component     | target_release | assignee             |
++------------+--------------------------------------------------+-------------+---------------+----------------+----------------------+
+| BT-000001  | Login fails with trailing space in email         | CP          | Login         | 1.0.0          | Rafi Reporter (DEMO) |
+| BT-000002  | Grade export shows wrong decimal rounding        | CP          | Grades        | 1.1.0          | Sara Reporter (DEMO) |
+| BT-000003  | Password reset link expires immediately          | CP          | Login         | 1.1.0          | Rafi Reporter (DEMO) |
+| BT-000004  | Notification badge count not cleared             | CP          | Notifications | NULL           | Sara Reporter (DEMO) |
+| BT-000005  | Grade page slow for large classes                | CP          | Grades        | 1.1.0          | Rafi Reporter (DEMO) |
+| BT-000006  | Attendance report omits last row                 | CP          | Reports       | 1.1.0          | Sara Reporter (DEMO) |
+| BT-000007  | Session not invalidated after logout             | CP          | Login         | 1.1.0          | Rafi Reporter (DEMO) |
+| BT-000008  | Email digest sent twice                          | CP          | Notifications | 1.1.0          | Sara Reporter (DEMO) |
+| BT-000009  | Duplicate charge when Pay is double-clicked      | PG          | Checkout      | 1.0.0          | Rafi Reporter (DEMO) |
+| BT-000010  | Coupon code accepts expired values               | PG          | Checkout      | 1.0.0          | Sara Reporter (DEMO) |
+| BT-000011  | Refund amount not rounded to 2 decimals          | PG          | Refunds       | NULL           | Rafi Reporter (DEMO) |
+| BT-000012  | Refund email missing order id                    | PG          | Refunds       | NULL           | Sara Reporter (DEMO) |
+| BT-000013  | Login page footer has a typo                     | CP          | Login         | NULL           | Rafi Reporter (DEMO) |
+| BT-000014  | Checkout crashes on empty cart                   | PG          | Checkout      | 1.0.0          | Rafi Reporter (DEMO) |
+| BT-000015  | Refund status label shows raw code               | PG          | Refunds       | NULL           | Sara Reporter (DEMO) |
+| BT-000016  | Grade chart tooltip overlaps axis                | CP          | Grades        | 1.1.0          | Rafi Reporter (DEMO) |
+| BT-000017  | Remember-me cookie ignored after browser restart | CP          | Login         | 1.2.0          | Sara Reporter (DEMO) |
++------------+--------------------------------------------------+-------------+---------------+----------------+----------------------+
++---------+------------+-----------------------------------------+----------+--------------+
+| version | defect_key | title                                   | severity | status       |
++---------+------------+-----------------------------------------+----------+--------------+
+| 1.0.0   | BT-000010  | Coupon code accepts expired values      | High     | In Progress  |
+| 1.0.0   | BT-000014  | Checkout crashes on empty cart          | High     | Assigned     |
+| 1.1.0   | BT-000003  | Password reset link expires immediately | Critical | In Progress  |
+| 1.1.0   | BT-000007  | Session not invalidated after logout    | Critical | Ready for QA |
+| 1.1.0   | BT-000006  | Attendance report omits last row        | High     | Assigned     |
++---------+------------+-----------------------------------------+----------+--------------+
++------------------+--------------+
+| status           | defect_count |
++------------------+--------------+
+| New              |            2 |
+| Triaged          |            2 |
+| Assigned         |            2 |
+| In Progress      |            2 |
+| Ready for QA     |            2 |
+| Closed           |            2 |
+| Verified         |            1 |
+| Reopened         |            1 |
+| Duplicate        |            1 |
+| Not Reproducible |            1 |
+| Won't Fix        |            1 |
++------------------+--------------+
++-------+--------------+
+| name  | defect_count |
++-------+--------------+
+| Login |            5 |
++-------+--------------+
++-------------+----------------+-------------------+
+| project_key | closed_defects | avg_days_to_close |
++-------------+----------------+-------------------+
+| CP          |              1 |              15.0 |
+| PG          |              1 |              15.0 |
++-------------+----------------+-------------------+
++------------+-------------------------------------------+-------------+---------------------+
+| defect_key | title                                     | status      | created_at          |
++------------+-------------------------------------------+-------------+---------------------+
+| BT-000002  | Grade export shows wrong decimal rounding | Reopened    | 2026-09-12 00:38:29 |
+| BT-000008  | Email digest sent twice                   | Verified    | 2026-10-12 00:38:29 |
+| BT-000003  | Password reset link expires immediately   | In Progress | 2026-10-20 00:38:29 |
++------------+-------------------------------------------+-------------+---------------------+
++------------+-------------+--------------+
+| project_id | project_key | name         |
++------------+-------------+--------------+
+|          3 | LT          | Legacy Tools |
++------------+-------------+--------------+
++------------+---------+--------+
+| release_id | version | status |
++------------+---------+--------+
+|          2 | 1.1.0   | In QA  |
++------------+---------+--------+
++-----------+------------+------------+--------------+--------------------------------------------------+----------+----------+--------------+-------------+-------------------+---------------------+
+| defect_id | defect_key | project_id | component_id | title                                            | severity | priority | status       | assignee_id | target_release_id | created_at          |
++-----------+------------+------------+--------------+--------------------------------------------------+----------+----------+--------------+-------------+-------------------+---------------------+
+|         3 | BT-000003  |          1 |            1 | Password reset link expires immediately          | Critical | Urgent   | In Progress  |           3 |                 2 | 2026-10-20 00:38:29 |
+|         7 | BT-000007  |          1 |            1 | Session not invalidated after logout             | Critical | Urgent   | Ready for QA |           3 |                 2 | 2026-10-23 00:38:29 |
+|        14 | BT-000014  |          2 |            4 | Checkout crashes on empty cart                   | High     | High     | Assigned     |           4 |                 5 | 2026-10-23 00:38:29 |
+|        10 | BT-000010  |          2 |            4 | Coupon code accepts expired values               | High     | High     | In Progress  |           4 |                 5 | 2026-10-24 00:38:29 |
+|         5 | BT-000005  |          1 |            2 | Grade page slow for large classes                | Medium   | High     | Triaged      |        NULL |                 2 | 2026-10-26 00:38:29 |
+|         6 | BT-000006  |          1 |            6 | Attendance report omits last row                 | High     | High     | Assigned     |           4 |                 2 | 2026-10-27 00:38:29 |
+|         2 | BT-000002  |          1 |            2 | Grade export shows wrong decimal rounding        | Medium   | Medium   | Reopened     |           4 |                 2 | 2026-09-12 00:38:29 |
+|         8 | BT-000008  |          1 |            3 | Email digest sent twice                          | Medium   | Medium   | Verified     |           4 |                 2 | 2026-10-12 00:38:29 |
+|        16 | BT-000016  |          1 |            2 | Grade chart tooltip overlaps axis                | Low      | Medium   | Ready for QA |           3 |                 2 | 2026-10-24 00:38:29 |
+|        17 | BT-000017  |          1 |            1 | Remember-me cookie ignored after browser restart | Medium   | Medium   | Triaged      |        NULL |                 3 | 2026-10-28 00:38:29 |
+|        11 | BT-000011  |          2 |            5 | Refund amount not rounded to 2 decimals          | Medium   | Medium   | New          |        NULL |              NULL | 2026-10-31 00:38:29 |
+|         4 | BT-000004  |          1 |            3 | Notification badge count not cleared             | Low      | Low      | New          |        NULL |              NULL | 2026-10-30 00:38:29 |
++-----------+------------+------------+--------------+--------------------------------------------------+----------+----------+--------------+-------------+-------------------+---------------------+
++------------+-------------+---------+----------+------------------+--------------------------+----------------+-----------------+
+| release_id | project_key | version | status   | targeted_defects | unresolved_high_critical | failed_qa_runs | escaped_defects |
++------------+-------------+---------+----------+------------------+--------------------------+----------------+-----------------+
+|          1 | CP          | 1.0.0   | Released |                1 |                        0 |              0 |               0 |
+|          2 | CP          | 1.1.0   | In QA    |                7 |                        3 |              1 |               0 |
+|          3 | CP          | 1.2.0   | Planned  |                1 |                        0 |              0 |               0 |
+|          4 | PG          | 0.9.0   | Released |                0 |                        0 |              0 |               2 |
+|          5 | PG          | 1.0.0   | Planned  |                3 |                        2 |              0 |               0 |
++------------+-------------+---------+----------+------------------+--------------------------+----------------+-----------------+
++------------+-------------+---------------+---------------+--------------+----------------+---------------+-----------------+------------------+
+| project_id | project_key | project_name  | total_defects | open_defects | closed_defects | critical_open | escaped_defects | reopened_defects |
++------------+-------------+---------------+---------------+--------------+----------------+---------------+-----------------+------------------+
+|          1 | CP          | Campus Portal |            11 |            9 |              1 |             2 |               0 |                1 |
+|          3 | LT          | Legacy Tools  |             0 |            0 |              0 |             0 |               0 |                0 |
+|          2 | PG          | Pay Gateway   |             6 |            3 |              1 |             0 |               2 |                0 |
++------------+-------------+---------------+---------------+--------------+----------------+---------------+-----------------+------------------+
++-----------+------------+---------------------------------------------+------------+--------------+--------------+------------+-------------+--------------+-------------+---------------------+
+| defect_id | defect_key | title                                       | project_id | status       | reopen_count | total_runs | failed_runs | blocked_runs | passed_runs | last_failure_at     |
++-----------+------------+---------------------------------------------+------------+--------------+--------------+------------+-------------+--------------+-------------+---------------------+
+|         1 | BT-000001  | Login fails with trailing space in email    |          1 | Closed       |            0 |          1 |           0 |            0 |           1 | NULL                |
+|         2 | BT-000002  | Grade export shows wrong decimal rounding   |          1 | Reopened     |            1 |          1 |           0 |            0 |           1 | NULL                |
+|         3 | BT-000003  | Password reset link expires immediately     |          1 | In Progress  |            0 |          1 |           1 |            0 |           0 | 2026-10-27 00:38:29 |
+|         8 | BT-000008  | Email digest sent twice                     |          1 | Verified     |            0 |          1 |           0 |            0 |           1 | NULL                |
+|         9 | BT-000009  | Duplicate charge when Pay is double-clicked |          2 | Closed       |            0 |          1 |           0 |            0 |           1 | NULL                |
+|        16 | BT-000016  | Grade chart tooltip overlaps axis           |          1 | Ready for QA |            0 |          1 |           0 |            1 |           0 | NULL                |
++-----------+------------+---------------------------------------------+------------+--------------+--------------+------------+-------------+--------------+-------------+---------------------+
++------------+--------------------------------------------------+--------------+----------+
+| defect_key | title                                            | status       | queue    |
++------------+--------------------------------------------------+--------------+----------+
+| BT-000002  | Grade export shows wrong decimal rounding        | Reopened     | reopened |
+| BT-000003  | Password reset link expires immediately          | In Progress  | open     |
+| BT-000004  | Notification badge count not cleared             | New          | open     |
+| BT-000005  | Grade page slow for large classes                | Triaged      | open     |
+| BT-000006  | Attendance report omits last row                 | Assigned     | open     |
+| BT-000007  | Session not invalidated after logout             | Ready for QA | open     |
+| BT-000010  | Coupon code accepts expired values               | In Progress  | open     |
+| BT-000011  | Refund amount not rounded to 2 decimals          | New          | open     |
+| BT-000014  | Checkout crashes on empty cart                   | Assigned     | open     |
+| BT-000016  | Grade chart tooltip overlaps axis                | Ready for QA | open     |
+| BT-000017  | Remember-me cookie ignored after browser restart | Triaged      | open     |
++------------+--------------------------------------------------+--------------+----------+
++--------------+---------------+--------------+----------------+----------+---------+
+| open_defects | critical_open | ready_for_qa | failed_qa_runs | reopened | escaped |
++--------------+---------------+--------------+----------------+----------+---------+
+|           12 |             2 |            2 |              1 |        1 |       2 |
++--------------+---------------+--------------+----------------+----------+---------+
++-------------+---------------+---------------+--------------+----------------+---------------+------------------+-----------------+
+| project_key | project_name  | total_defects | open_defects | closed_defects | critical_open | reopened_defects | escaped_defects |
++-------------+---------------+---------------+--------------+----------------+---------------+------------------+-----------------+
+| CP          | Campus Portal |            11 |            9 |              1 |             2 |                1 |               0 |
+| PG          | Pay Gateway   |             6 |            3 |              1 |             0 |                0 |               2 |
+| LT          | Legacy Tools  |             0 |            0 |              0 |             0 |                0 |               0 |
++-------------+---------------+---------------+--------------+----------------+---------------+------------------+-----------------+
++---------------------+---------------+--------------+-----------------+----------------------+-------------------------------------------------+
+| created_at          | event_type    | old_value    | new_value       | actor                | note                                            |
++---------------------+---------------+--------------+-----------------+----------------------+-------------------------------------------------+
+| 2026-09-12 00:38:29 | created       | NULL         | New             | Sara Reporter (DEMO) | Defect reported                                 |
+| 2026-09-13 00:38:29 | status_change | New          | Triaged         | Maya Manager (DEMO)  | NULL                                            |
+| 2026-09-14 00:38:29 | status_change | Triaged      | Assigned        | Maya Manager (DEMO)  | NULL                                            |
+| 2026-09-14 00:38:29 | assignment    | NULL         | Lina Dev (DEMO) | Maya Manager (DEMO)  | Assigned during triage                          |
+| 2026-09-16 00:38:29 | status_change | Assigned     | In Progress     | Lina Dev (DEMO)      | NULL                                            |
+| 2026-09-20 00:38:29 | status_change | In Progress  | Ready for QA    | Lina Dev (DEMO)      | NULL                                            |
+| 2026-09-22 00:38:29 | status_change | Ready for QA | Verified        | Nadia QA (DEMO)      | QA Pass recorded.                               |
+| 2026-09-22 00:38:29 | qa_result     | NULL         | Pass            | Nadia QA (DEMO)      | Run #2 (v1.0.0-rc3)                             |
+| 2026-09-24 00:38:29 | status_change | Verified     | Closed          | Maya Manager (DEMO)  | NULL                                            |
+| 2026-10-12 00:38:29 | status_change | Closed       | Reopened        | Maya Manager (DEMO)  | Rounding bug seen again on a new term's export. |
++---------------------+---------------+--------------+-----------------+----------------------+-------------------------------------------------+
++------+-------------+---------+------+-----------------------------------------------------------------------------------------------------+--------------------+---------+-------------+------+----------------------------------------------------+
+| id   | select_type | table   | type | possible_keys                                                                                       | key                | key_len | ref         | rows | Extra                                              |
++------+-------------+---------+------+-----------------------------------------------------------------------------------------------------+--------------------+---------+-------------+------+----------------------------------------------------+
+|    1 | SIMPLE      | defects | ref  | idx_defects_filter,idx_defects_title_norm,idx_defects_project_reporter,idx_defects_project_assignee | idx_defects_filter | 5       | const,const | 1    | Using index condition; Using where; Using filesort |
++------+-------------+---------+------+-----------------------------------------------------------------------------------------------------+--------------------+---------+-------------+------+----------------------------------------------------+
++------------------------------+---------------------------------------+
+| index_name                   | columns_in_index                      |
++------------------------------+---------------------------------------+
+| fk_defects_target_project    | target_release_id,project_id          |
+| idx_defects_assignee         | assignee_id,status                    |
+| idx_defects_component        | component_id,project_id               |
+| idx_defects_discovered       | discovered_release_id,project_id      |
+| idx_defects_filter           | project_id,status,priority,created_at |
+| idx_defects_project_assignee | project_id,assignee_id                |
+| idx_defects_project_reporter | project_id,reporter_id                |
+| idx_defects_reporter         | reporter_id                           |
+| idx_defects_target           | target_release_id,severity,status     |
+| idx_defects_title_norm       | project_id,title_norm                 |
+| PRIMARY                      | defect_id                             |
+| uq_defects_key               | defect_key                            |
++------------------------------+---------------------------------------+
++--------------------+
+| inside_transaction |
++--------------------+
+|                  1 |
++--------------------+
++----------------+
+| after_rollback |
++----------------+
+|              0 |
++----------------+
++------------+----------+
+| defect_key | priority |
++------------+----------+
+| BT-000004  | Low      |
++------------+----------+
++------------+----------+
+| defect_key | priority |
++------------+----------+
+| BT-000004  | High     |
++------------+----------+
++------------+----------+
+| defect_key | priority |
++------------+----------+
+| BT-000004  | Low      |
++------------+----------+
++----------------+
+| fixture_inside |
++----------------+
+|              1 |
++----------------+
++----------------------+
+| fixture_after_delete |
++----------------------+
+|                    0 |
++----------------------+
++------------------+
+| components_total |
++------------------+
+|                6 |
++------------------+

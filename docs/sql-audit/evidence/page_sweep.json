@@ -1,0 +1,1031 @@
+{
+    "generated_at": "2026-10-31T19:32:13+01:00",
+    "base": "http://127.0.0.1:8095",
+    "passed": 146,
+    "failed": 0,
+    "failed_list": [],
+    "requests": [
+        {
+            "label": "anon-redirect",
+            "path": "/index.php",
+            "expected": 302,
+            "status": 302,
+            "ok": true
+        },
+        {
+            "label": "anon-redirect",
+            "path": "/defects.php",
+            "expected": 302,
+            "status": 302,
+            "ok": true
+        },
+        {
+            "label": "anon-redirect",
+            "path": "/defect.php?id=1",
+            "expected": 302,
+            "status": 302,
+            "ok": true
+        },
+        {
+            "label": "anon-redirect",
+            "path": "/defect_new.php",
+            "expected": 302,
+            "status": 302,
+            "ok": true
+        },
+        {
+            "label": "anon-redirect",
+            "path": "/qa.php",
+            "expected": 302,
+            "status": 302,
+            "ok": true
+        },
+        {
+            "label": "anon-redirect",
+            "path": "/releases.php",
+            "expected": 302,
+            "status": 302,
+            "ok": true
+        },
+        {
+            "label": "anon-redirect",
+            "path": "/projects.php",
+            "expected": 302,
+            "status": 302,
+            "ok": true
+        },
+        {
+            "label": "anon-redirect",
+            "path": "/reports.php",
+            "expected": 302,
+            "status": 302,
+            "ok": true
+        },
+        {
+            "label": "anon-redirect",
+            "path": "/admin.php",
+            "expected": 302,
+            "status": 302,
+            "ok": true
+        },
+        {
+            "label": "anon-redirect",
+            "path": "/sql_library.php",
+            "expected": 302,
+            "status": 302,
+            "ok": true
+        },
+        {
+            "label": "anon-login",
+            "path": "/login.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin",
+            "path": "/index.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin",
+            "path": "/defects.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin",
+            "path": "/releases.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin",
+            "path": "/projects.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin",
+            "path": "/reports.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin",
+            "path": "/admin.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin",
+            "path": "/sql_library.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-wall",
+            "path": "/defect_new.php",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "admin-wall",
+            "path": "/qa.php",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "admin-defect",
+            "path": "/defect.php?id=1",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defect",
+            "path": "/defect.php?id=2",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defect",
+            "path": "/defect.php?id=3",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defect",
+            "path": "/defect.php?id=4",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defect",
+            "path": "/defect.php?id=5",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defect",
+            "path": "/defect.php?id=6",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defect",
+            "path": "/defect.php?id=7",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defect",
+            "path": "/defect.php?id=8",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defect",
+            "path": "/defect.php?id=9",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defect",
+            "path": "/defect.php?id=10",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defect",
+            "path": "/defect.php?id=11",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defect",
+            "path": "/defect.php?id=12",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defect",
+            "path": "/defect.php?id=13",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defect",
+            "path": "/defect.php?id=14",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defect",
+            "path": "/defect.php?id=15",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defect",
+            "path": "/defect.php?id=16",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defect",
+            "path": "/defect.php?id=17",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defect-missing",
+            "path": "/defect.php?id=999999",
+            "expected": 404,
+            "status": 404,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?status=New",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?status=Closed",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?severity=Critical",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?priority=Urgent",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?open=1",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?escaped=1",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?reopened=1",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?assignee=none",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?project=1",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?component=1",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?from=2026-01-01&to=2026-12-31",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?q=login",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?q=%25",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?q=_",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?sort=key&dir=asc",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?sort=title&dir=asc",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?sort=status&dir=asc",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?sort=severity&dir=asc",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?sort=priority&dir=asc",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?sort=created&dir=asc",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?sort=updated&dir=asc",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-defects-filter",
+            "path": "/defects.php?page=2",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-release",
+            "path": "/releases.php?id=1",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-release",
+            "path": "/releases.php?id=2",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-release",
+            "path": "/releases.php?id=3",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-release",
+            "path": "/releases.php?id=4",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-release",
+            "path": "/releases.php?id=5",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-releases-project",
+            "path": "/releases.php?project=1",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-reports-window",
+            "path": "/reports.php?from=2026-01-01&to=2026-12-31",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-audit-filter",
+            "path": "/admin.php?event=status_change&key=BT-000002",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "admin-qa-tab-cases",
+            "path": "/qa.php?tab=cases",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "admin-qa-tab-run",
+            "path": "/qa.php?tab=run",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "admin-qa-tab-history",
+            "path": "/qa.php?tab=history",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "pm",
+            "path": "/index.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "pm",
+            "path": "/defects.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "pm",
+            "path": "/defect_new.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "pm",
+            "path": "/qa.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "pm",
+            "path": "/releases.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "pm",
+            "path": "/projects.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "pm",
+            "path": "/reports.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "pm-wall",
+            "path": "/admin.php",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "pm-wall",
+            "path": "/sql_library.php",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "pm-qa-tab-cases",
+            "path": "/qa.php?tab=cases",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "pm-qa-tab-history",
+            "path": "/qa.php?tab=history",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "pm-qa-project",
+            "path": "/qa.php?tab=cases&project=1",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "pm-qa-project",
+            "path": "/qa.php?tab=cases&project=2",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "pm-qa-project",
+            "path": "/qa.php?tab=cases&project=3",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "pm-reports-window",
+            "path": "/reports.php?from=2026-01-01&to=2026-12-31",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "pm-release",
+            "path": "/releases.php?id=1",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "pm-release",
+            "path": "/releases.php?id=2",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "pm-release",
+            "path": "/releases.php?id=3",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "pm-release",
+            "path": "/releases.php?id=4",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "pm-release",
+            "path": "/releases.php?id=5",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "pm-defect",
+            "path": "/defect.php?id=4",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "dev",
+            "path": "/index.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "dev",
+            "path": "/defects.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "dev",
+            "path": "/releases.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "dev-wall",
+            "path": "/defect_new.php",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "dev-wall",
+            "path": "/qa.php",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "dev-wall",
+            "path": "/projects.php",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "dev-wall",
+            "path": "/reports.php",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "dev-wall",
+            "path": "/admin.php",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "dev-wall",
+            "path": "/sql_library.php",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "dev-defect",
+            "path": "/defect.php?id=1",
+            "expected": "200|404",
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "dev-defect",
+            "path": "/defect.php?id=2",
+            "expected": "200|404",
+            "status": 404,
+            "ok": true
+        },
+        {
+            "label": "dev-defect",
+            "path": "/defect.php?id=3",
+            "expected": "200|404",
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "dev-defect",
+            "path": "/defect.php?id=4",
+            "expected": "200|404",
+            "status": 404,
+            "ok": true
+        },
+        {
+            "label": "dev-defect",
+            "path": "/defect.php?id=5",
+            "expected": "200|404",
+            "status": 404,
+            "ok": true
+        },
+        {
+            "label": "dev-defect",
+            "path": "/defect.php?id=6",
+            "expected": "200|404",
+            "status": 404,
+            "ok": true
+        },
+        {
+            "label": "dev-defect",
+            "path": "/defect.php?id=7",
+            "expected": "200|404",
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "dev-defect",
+            "path": "/defect.php?id=8",
+            "expected": "200|404",
+            "status": 404,
+            "ok": true
+        },
+        {
+            "label": "dev-defect",
+            "path": "/defect.php?id=9",
+            "expected": "200|404",
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "dev-defect",
+            "path": "/defect.php?id=10",
+            "expected": "200|404",
+            "status": 404,
+            "ok": true
+        },
+        {
+            "label": "dev-defect",
+            "path": "/defect.php?id=11",
+            "expected": "200|404",
+            "status": 404,
+            "ok": true
+        },
+        {
+            "label": "dev-defect",
+            "path": "/defect.php?id=12",
+            "expected": "200|404",
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "dev-defect",
+            "path": "/defect.php?id=13",
+            "expected": "200|404",
+            "status": 404,
+            "ok": true
+        },
+        {
+            "label": "dev-defect",
+            "path": "/defect.php?id=14",
+            "expected": "200|404",
+            "status": 404,
+            "ok": true
+        },
+        {
+            "label": "dev-defect",
+            "path": "/defect.php?id=15",
+            "expected": "200|404",
+            "status": 404,
+            "ok": true
+        },
+        {
+            "label": "dev-defect",
+            "path": "/defect.php?id=16",
+            "expected": "200|404",
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "dev-defect",
+            "path": "/defect.php?id=17",
+            "expected": "200|404",
+            "status": 404,
+            "ok": true
+        },
+        {
+            "label": "qa",
+            "path": "/index.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "qa",
+            "path": "/defects.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "qa",
+            "path": "/defect_new.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "qa",
+            "path": "/qa.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "qa",
+            "path": "/releases.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "qa",
+            "path": "/reports.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "qa-wall",
+            "path": "/projects.php",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "qa-wall",
+            "path": "/admin.php",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "qa-wall",
+            "path": "/sql_library.php",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "qa-tab-cases",
+            "path": "/qa.php?tab=cases",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "qa-tab-run",
+            "path": "/qa.php?tab=run",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "qa-tab-history",
+            "path": "/qa.php?tab=history",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "qa-project",
+            "path": "/qa.php?tab=cases&project=1",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "qa-project",
+            "path": "/qa.php?tab=cases&project=2",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "qa-project",
+            "path": "/qa.php?tab=cases&project=3",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "qa-history-fail",
+            "path": "/qa.php?tab=history&result=Fail",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "rep",
+            "path": "/index.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "rep",
+            "path": "/defects.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "rep",
+            "path": "/defect_new.php",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "rep-wall",
+            "path": "/qa.php",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "rep-wall",
+            "path": "/releases.php",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "rep-wall",
+            "path": "/projects.php",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "rep-wall",
+            "path": "/reports.php",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "rep-wall",
+            "path": "/admin.php",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "rep-wall",
+            "path": "/sql_library.php",
+            "expected": 403,
+            "status": 403,
+            "ok": true
+        },
+        {
+            "label": "rep-defect-own",
+            "path": "/defect.php?id=4",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "rep-defect-member",
+            "path": "/defect.php?id=16",
+            "expected": 200,
+            "status": 200,
+            "ok": true
+        },
+        {
+            "label": "rep-defect-missing",
+            "path": "/defect.php?id=999999",
+            "expected": 404,
+            "status": 404,
+            "ok": true
+        }
+    ]
+}

@@ -1,0 +1,857 @@
+{
+    "generated_at": "2026-10-31T19:32:08+01:00",
+    "database": "bugtrail_sql_audit",
+    "passed": 21,
+    "failed": 0,
+    "results": [
+        {
+            "id": "SL-01",
+            "topic": "SELECT / WHERE / IN / ORDER BY",
+            "title": "Early-stage work, most urgent first",
+            "cmp": "rows",
+            "sql": "SELECT defect_key, title, status, severity, priority\nFROM defects\nWHERE status IN ('New', 'Triaged', 'In Progress')\nORDER BY priority DESC, created_at ASC",
+            "verify_sql": "SELECT COUNT(*) FROM defects WHERE status = 'New' OR status = 'Triaged' OR status = 'In Progress'",
+            "expected": 6,
+            "actual": 6,
+            "result_rows": 6,
+            "first_rows": [
+                {
+                    "defect_key": "BT-000003",
+                    "title": "Password reset link expires immediately",
+                    "status": "In Progress",
+                    "severity": "Critical",
+                    "priority": "Urgent"
+                },
+                {
+                    "defect_key": "BT-000010",
+                    "title": "Coupon code accepts expired values",
+                    "status": "In Progress",
+                    "severity": "High",
+                    "priority": "High"
+                },
+                {
+                    "defect_key": "BT-000005",
+                    "title": "Grade page slow for large classes",
+                    "status": "Triaged",
+                    "severity": "Medium",
+                    "priority": "High"
+                },
+                {
+                    "defect_key": "BT-000017",
+                    "title": "Remember-me cookie ignored after browser restart",
+                    "status": "Triaged",
+                    "severity": "Medium",
+                    "priority": "Medium"
+                },
+                {
+                    "defect_key": "BT-000011",
+                    "title": "Refund amount not rounded to 2 decimals",
+                    "status": "New",
+                    "severity": "Medium",
+                    "priority": "Medium"
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 2.2
+        },
+        {
+            "id": "SL-02",
+            "topic": "JOINs",
+            "title": "Defect with project, reporter and assignee",
+            "cmp": "rows",
+            "sql": "SELECT d.defect_key, d.title, p.name AS project_name,\n       reporter.display_name AS reporter,\n       assignee.display_name AS assignee\nFROM defects d\nJOIN projects p ON p.project_id = d.project_id\nJOIN users reporter ON reporter.user_id = d.reporter_id\nLEFT JOIN users assignee ON assignee.user_id = d.assignee_id\nORDER BY d.defect_id",
+            "verify_sql": "SELECT COUNT(*) FROM defects",
+            "expected": 17,
+            "actual": 17,
+            "result_rows": 17,
+            "first_rows": [
+                {
+                    "defect_key": "BT-000001",
+                    "title": "Login fails with trailing space in email",
+                    "project_name": "Campus Portal",
+                    "reporter": "Rafi Reporter (DEMO)",
+                    "assignee": "Omar Dev (DEMO)"
+                },
+                {
+                    "defect_key": "BT-000002",
+                    "title": "Grade export shows wrong decimal rounding",
+                    "project_name": "Campus Portal",
+                    "reporter": "Sara Reporter (DEMO)",
+                    "assignee": "Lina Dev (DEMO)"
+                },
+                {
+                    "defect_key": "BT-000003",
+                    "title": "Password reset link expires immediately",
+                    "project_name": "Campus Portal",
+                    "reporter": "Rafi Reporter (DEMO)",
+                    "assignee": "Omar Dev (DEMO)"
+                },
+                {
+                    "defect_key": "BT-000004",
+                    "title": "Notification badge count not cleared",
+                    "project_name": "Campus Portal",
+                    "reporter": "Sara Reporter (DEMO)",
+                    "assignee": null
+                },
+                {
+                    "defect_key": "BT-000005",
+                    "title": "Grade page slow for large classes",
+                    "project_name": "Campus Portal",
+                    "reporter": "Rafi Reporter (DEMO)",
+                    "assignee": null
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 1.3
+        },
+        {
+            "id": "SL-03",
+            "topic": "Aggregates / GROUP BY",
+            "title": "Defect counts by status",
+            "cmp": "sum:defect_count",
+            "sql": "SELECT status, COUNT(*) AS defect_count\nFROM defects\nGROUP BY status\nORDER BY defect_count DESC, status",
+            "verify_sql": "SELECT COUNT(*) FROM defects",
+            "expected": 17,
+            "actual": 17,
+            "result_rows": 11,
+            "first_rows": [
+                {
+                    "status": "New",
+                    "defect_count": 2
+                },
+                {
+                    "status": "Triaged",
+                    "defect_count": 2
+                },
+                {
+                    "status": "Assigned",
+                    "defect_count": 2
+                },
+                {
+                    "status": "In Progress",
+                    "defect_count": 2
+                },
+                {
+                    "status": "Ready for QA",
+                    "defect_count": 2
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 1.4
+        },
+        {
+            "id": "SL-04",
+            "topic": "HAVING",
+            "title": "Components with at least five defects",
+            "cmp": "rows",
+            "sql": "SELECT c.name, COUNT(d.defect_id) AS defect_count\nFROM components c\nJOIN defects d ON d.component_id = c.component_id\nGROUP BY c.component_id, c.name\nHAVING COUNT(d.defect_id) >= 5",
+            "verify_sql": "SELECT COUNT(*) FROM (SELECT component_id FROM defects WHERE component_id IS NOT NULL GROUP BY component_id HAVING COUNT(*) >= 5) t",
+            "expected": 1,
+            "actual": 1,
+            "result_rows": 1,
+            "first_rows": [
+                {
+                    "name": "Login",
+                    "defect_count": 5
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 1.5
+        },
+        {
+            "id": "SL-05",
+            "topic": "Aggregates",
+            "title": "Average days from report to close, per project",
+            "cmp": "sum:closed_defects",
+            "sql": "SELECT p.project_key, COUNT(*) AS closed_defects,\n       ROUND(AVG(TIMESTAMPDIFF(HOUR, d.created_at, d.closed_at)) / 24, 1) AS avg_days_to_close\nFROM defects d\nJOIN projects p ON p.project_id = d.project_id\nWHERE d.status = 'Closed'\nGROUP BY p.project_id, p.project_key",
+            "verify_sql": "SELECT COUNT(*) FROM defects WHERE status = 'Closed'",
+            "expected": 2,
+            "actual": 2,
+            "result_rows": 2,
+            "first_rows": [
+                {
+                    "project_key": "CP",
+                    "closed_defects": 1,
+                    "avg_days_to_close": "15.0"
+                },
+                {
+                    "project_key": "PG",
+                    "closed_defects": 1,
+                    "avg_days_to_close": "15.0"
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 1.6
+        },
+        {
+            "id": "SL-06",
+            "topic": "Subqueries",
+            "title": "Open defects older than the average open defect",
+            "cmp": "show",
+            "sql": "SELECT defect_key, title, status, created_at\nFROM defects\nWHERE closed_at IS NULL\n  AND TIMESTAMPDIFF(DAY, created_at, NOW()) > (\n        SELECT AVG(TIMESTAMPDIFF(DAY, created_at, NOW()))\n        FROM defects WHERE closed_at IS NULL)\nORDER BY created_at",
+            "verify_sql": "SELECT ROUND(AVG(TIMESTAMPDIFF(DAY, created_at, NOW())), 2) AS average_open_age_days FROM defects WHERE closed_at IS NULL",
+            "expected": "11.17",
+            "actual": "3 row(s)",
+            "result_rows": 3,
+            "first_rows": [
+                {
+                    "defect_key": "BT-000002",
+                    "title": "Grade export shows wrong decimal rounding",
+                    "status": "Reopened",
+                    "created_at": "2026-09-12 00:31:59"
+                },
+                {
+                    "defect_key": "BT-000008",
+                    "title": "Email digest sent twice",
+                    "status": "Verified",
+                    "created_at": "2026-10-12 00:31:59"
+                },
+                {
+                    "defect_key": "BT-000003",
+                    "title": "Password reset link expires immediately",
+                    "status": "In Progress",
+                    "created_at": "2026-10-20 00:31:59"
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 2.4
+        },
+        {
+            "id": "SL-07",
+            "topic": "Subqueries (NOT EXISTS)",
+            "title": "Projects with no defects",
+            "cmp": "rows",
+            "sql": "SELECT p.project_id, p.project_key, p.name\nFROM projects p\nWHERE NOT EXISTS (\n  SELECT 1 FROM defects d WHERE d.project_id = p.project_id\n)",
+            "verify_sql": "SELECT COUNT(*) FROM projects p LEFT JOIN defects d ON d.project_id = p.project_id WHERE d.defect_id IS NULL",
+            "expected": 1,
+            "actual": 1,
+            "result_rows": 1,
+            "first_rows": [
+                {
+                    "project_id": 3,
+                    "project_key": "LT",
+                    "name": "Legacy Tools"
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 1.3
+        },
+        {
+            "id": "SL-08",
+            "topic": "Subqueries (IN)",
+            "title": "Releases with unresolved critical defects",
+            "cmp": "rows",
+            "sql": "SELECT r.release_id, r.version, r.status\nFROM releases r\nWHERE r.release_id IN (\n  SELECT d.target_release_id FROM defects d\n  WHERE d.severity = 'Critical'\n    AND d.target_release_id IS NOT NULL\n    AND d.status NOT IN ('Verified','Closed','Duplicate','Not Reproducible','Won''t Fix'))",
+            "verify_sql": "SELECT COUNT(DISTINCT target_release_id) FROM defects WHERE severity = 'Critical' AND target_release_id IS NOT NULL AND status NOT IN ('Verified','Closed','Duplicate','Not Reproducible','Won''t Fix')",
+            "expected": 1,
+            "actual": 1,
+            "result_rows": 1,
+            "first_rows": [
+                {
+                    "release_id": 2,
+                    "version": "1.1.0",
+                    "status": "In QA"
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 1.4
+        },
+        {
+            "id": "SL-09",
+            "topic": "Views",
+            "title": "Query the v_open_defects view",
+            "cmp": "rows",
+            "sql": "SELECT * FROM v_open_defects\nORDER BY priority DESC, created_at ASC",
+            "verify_sql": "SELECT COUNT(*) FROM defects WHERE status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')",
+            "expected": 12,
+            "actual": 12,
+            "result_rows": 12,
+            "first_rows": [
+                {
+                    "defect_id": 3,
+                    "defect_key": "BT-000003",
+                    "project_id": 1,
+                    "component_id": 1,
+                    "title": "Password reset link expires immediately",
+                    "severity": "Critical",
+                    "priority": "Urgent",
+                    "status": "In Progress",
+                    "assignee_id": 3,
+                    "target_release_id": 2,
+                    "created_at": "2026-10-20 00:31:59"
+                },
+                {
+                    "defect_id": 7,
+                    "defect_key": "BT-000007",
+                    "project_id": 1,
+                    "component_id": 1,
+                    "title": "Session not invalidated after logout",
+                    "severity": "Critical",
+                    "priority": "Urgent",
+                    "status": "Ready for QA",
+                    "assignee_id": 3,
+                    "target_release_id": 2,
+                    "created_at": "2026-10-23 00:31:59"
+                },
+                {
+                    "defect_id": 14,
+                    "defect_key": "BT-000014",
+                    "project_id": 2,
+                    "component_id": 4,
+                    "title": "Checkout crashes on empty cart",
+                    "severity": "High",
+                    "priority": "High",
+                    "status": "Assigned",
+                    "assignee_id": 4,
+                    "target_release_id": 5,
+                    "created_at": "2026-10-23 00:31:59"
+                },
+                {
+                    "defect_id": 10,
+                    "defect_key": "BT-000010",
+                    "project_id": 2,
+                    "component_id": 4,
+                    "title": "Coupon code accepts expired values",
+                    "severity": "High",
+                    "priority": "High",
+                    "status": "In Progress",
+                    "assignee_id": 4,
+                    "target_release_id": 5,
+                    "created_at": "2026-10-24 00:31:59"
+                },
+                {
+                    "defect_id": 5,
+                    "defect_key": "BT-000005",
+                    "project_id": 1,
+                    "component_id": 2,
+                    "title": "Grade page slow for large classes",
+                    "severity": "Medium",
+                    "priority": "High",
+                    "status": "Triaged",
+                    "assignee_id": null,
+                    "target_release_id": 2,
+                    "created_at": "2026-10-26 00:31:59"
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 1.6
+        },
+        {
+            "id": "SL-10",
+            "topic": "Views",
+            "title": "v_release_readiness",
+            "cmp": "rows",
+            "sql": "SELECT release_id, project_key, version, status, targeted_defects,\n       unresolved_high_critical, failed_qa_runs, escaped_defects\nFROM v_release_readiness\nORDER BY project_key, version",
+            "verify_sql": "SELECT COUNT(*) FROM releases",
+            "expected": 5,
+            "actual": 5,
+            "result_rows": 5,
+            "first_rows": [
+                {
+                    "release_id": 1,
+                    "project_key": "CP",
+                    "version": "1.0.0",
+                    "status": "Released",
+                    "targeted_defects": 1,
+                    "unresolved_high_critical": 0,
+                    "failed_qa_runs": 0,
+                    "escaped_defects": 0
+                },
+                {
+                    "release_id": 2,
+                    "project_key": "CP",
+                    "version": "1.1.0",
+                    "status": "In QA",
+                    "targeted_defects": 7,
+                    "unresolved_high_critical": 3,
+                    "failed_qa_runs": 1,
+                    "escaped_defects": 0
+                },
+                {
+                    "release_id": 3,
+                    "project_key": "CP",
+                    "version": "1.2.0",
+                    "status": "Planned",
+                    "targeted_defects": 1,
+                    "unresolved_high_critical": 0,
+                    "failed_qa_runs": 0,
+                    "escaped_defects": 0
+                },
+                {
+                    "release_id": 4,
+                    "project_key": "PG",
+                    "version": "0.9.0",
+                    "status": "Released",
+                    "targeted_defects": 0,
+                    "unresolved_high_critical": 0,
+                    "failed_qa_runs": 0,
+                    "escaped_defects": 2
+                },
+                {
+                    "release_id": 5,
+                    "project_key": "PG",
+                    "version": "1.0.0",
+                    "status": "Planned",
+                    "targeted_defects": 3,
+                    "unresolved_high_critical": 2,
+                    "failed_qa_runs": 0,
+                    "escaped_defects": 0
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 3
+        },
+        {
+            "id": "SL-11",
+            "topic": "Views",
+            "title": "v_qa_failure_summary and v_defect_summary_by_project",
+            "cmp": "sum:total_defects",
+            "sql": "SELECT * FROM v_defect_summary_by_project ORDER BY project_key",
+            "verify_sql": "SELECT COUNT(*) FROM defects",
+            "expected": 17,
+            "actual": 17,
+            "result_rows": 3,
+            "first_rows": [
+                {
+                    "project_id": 1,
+                    "project_key": "CP",
+                    "project_name": "Campus Portal",
+                    "total_defects": 11,
+                    "open_defects": "9",
+                    "closed_defects": "1",
+                    "critical_open": "2",
+                    "escaped_defects": "0",
+                    "reopened_defects": "1"
+                },
+                {
+                    "project_id": 3,
+                    "project_key": "LT",
+                    "project_name": "Legacy Tools",
+                    "total_defects": 0,
+                    "open_defects": "0",
+                    "closed_defects": "0",
+                    "critical_open": "0",
+                    "escaped_defects": "0",
+                    "reopened_defects": "0"
+                },
+                {
+                    "project_id": 2,
+                    "project_key": "PG",
+                    "project_name": "Pay Gateway",
+                    "total_defects": 6,
+                    "open_defects": "3",
+                    "closed_defects": "1",
+                    "critical_open": "0",
+                    "escaped_defects": "2",
+                    "reopened_defects": "0"
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 2.1
+        },
+        {
+            "id": "SL-12",
+            "topic": "JOIN + GROUP BY",
+            "title": "QA failures per defect",
+            "cmp": "sum:failed_runs",
+            "sql": "SELECT d.defect_key, d.title, COUNT(tr.test_run_id) AS failed_runs\nFROM defects d\nJOIN test_runs tr ON tr.defect_id = d.defect_id\nWHERE tr.result = 'Fail'\nGROUP BY d.defect_id, d.defect_key, d.title\nORDER BY failed_runs DESC",
+            "verify_sql": "SELECT COUNT(*) FROM test_runs WHERE result = 'Fail' AND defect_id IS NOT NULL",
+            "expected": 1,
+            "actual": 1,
+            "result_rows": 1,
+            "first_rows": [
+                {
+                    "defect_key": "BT-000003",
+                    "title": "Password reset link expires immediately",
+                    "failed_runs": 1
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 1.4
+        },
+        {
+            "id": "SL-13",
+            "topic": "JOINs (release readiness)",
+            "title": "Unresolved High/Critical defects in open releases",
+            "cmp": "rows",
+            "sql": "SELECT r.version, d.defect_key, d.title, d.severity, d.status\nFROM releases r\nJOIN defects d ON d.target_release_id = r.release_id\nWHERE r.status IN ('Planned', 'In QA')\n  AND d.severity IN ('High', 'Critical')\n  AND d.status NOT IN ('Verified','Closed','Duplicate','Not Reproducible','Won''t Fix')\nORDER BY r.version, d.severity DESC",
+            "verify_sql": "SELECT COALESCE(SUM(unresolved_high_critical), 0) FROM v_release_readiness WHERE status IN ('Planned', 'In QA')",
+            "expected": 5,
+            "actual": 5,
+            "result_rows": 5,
+            "first_rows": [
+                {
+                    "version": "1.0.0",
+                    "defect_key": "BT-000010",
+                    "title": "Coupon code accepts expired values",
+                    "severity": "High",
+                    "status": "In Progress"
+                },
+                {
+                    "version": "1.0.0",
+                    "defect_key": "BT-000014",
+                    "title": "Checkout crashes on empty cart",
+                    "severity": "High",
+                    "status": "Assigned"
+                },
+                {
+                    "version": "1.1.0",
+                    "defect_key": "BT-000007",
+                    "title": "Session not invalidated after logout",
+                    "severity": "Critical",
+                    "status": "Ready for QA"
+                },
+                {
+                    "version": "1.1.0",
+                    "defect_key": "BT-000003",
+                    "title": "Password reset link expires immediately",
+                    "severity": "Critical",
+                    "status": "In Progress"
+                },
+                {
+                    "version": "1.1.0",
+                    "defect_key": "BT-000006",
+                    "title": "Attendance report omits last row",
+                    "severity": "High",
+                    "status": "Assigned"
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 2.4
+        },
+        {
+            "id": "SL-14",
+            "topic": "LIKE",
+            "title": "Title search",
+            "cmp": "rows",
+            "sql": "SELECT defect_key, title, status\nFROM defects\nWHERE title LIKE '%login%' OR title LIKE '%logout%'\nORDER BY defect_key",
+            "verify_sql": "SELECT COUNT(*) FROM defects WHERE LOWER(title) REGEXP 'login|logout'",
+            "expected": 3,
+            "actual": 3,
+            "result_rows": 3,
+            "first_rows": [
+                {
+                    "defect_key": "BT-000001",
+                    "title": "Login fails with trailing space in email",
+                    "status": "Closed"
+                },
+                {
+                    "defect_key": "BT-000007",
+                    "title": "Session not invalidated after logout",
+                    "status": "Ready for QA"
+                },
+                {
+                    "defect_key": "BT-000013",
+                    "title": "Login page footer has a typo",
+                    "status": "Duplicate"
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 1.2
+        },
+        {
+            "id": "SL-15",
+            "topic": "BETWEEN",
+            "title": "Defects reported in the last 14 days",
+            "cmp": "rows",
+            "sql": "SELECT defect_key, title, created_at\nFROM defects\nWHERE created_at BETWEEN DATE_SUB(NOW(), INTERVAL 14 DAY) AND NOW()\nORDER BY created_at DESC",
+            "verify_sql": "SELECT COUNT(*) FROM defects WHERE created_at >= DATE_SUB(NOW(), INTERVAL 14 DAY) AND created_at <= NOW()",
+            "expected": 10,
+            "actual": 10,
+            "result_rows": 10,
+            "first_rows": [
+                {
+                    "defect_key": "BT-000011",
+                    "title": "Refund amount not rounded to 2 decimals",
+                    "created_at": "2026-10-31 00:31:59"
+                },
+                {
+                    "defect_key": "BT-000004",
+                    "title": "Notification badge count not cleared",
+                    "created_at": "2026-10-30 00:31:59"
+                },
+                {
+                    "defect_key": "BT-000017",
+                    "title": "Remember-me cookie ignored after browser restart",
+                    "created_at": "2026-10-28 00:31:59"
+                },
+                {
+                    "defect_key": "BT-000006",
+                    "title": "Attendance report omits last row",
+                    "created_at": "2026-10-27 00:31:59"
+                },
+                {
+                    "defect_key": "BT-000005",
+                    "title": "Grade page slow for large classes",
+                    "created_at": "2026-10-26 00:31:59"
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 0.9
+        },
+        {
+            "id": "SL-16",
+            "topic": "IS NULL",
+            "title": "Unassigned open defects / defects with no release",
+            "cmp": "rows",
+            "sql": "SELECT defect_key, title, status,\n       assignee_id IS NULL AS unassigned,\n       target_release_id IS NULL AS no_release\nFROM defects\nWHERE (assignee_id IS NULL OR target_release_id IS NULL)\n  AND status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')\nORDER BY defect_key",
+            "verify_sql": "SELECT COUNT(*) FROM defects WHERE NOT (assignee_id IS NOT NULL AND target_release_id IS NOT NULL) AND status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')",
+            "expected": 4,
+            "actual": 4,
+            "result_rows": 4,
+            "first_rows": [
+                {
+                    "defect_key": "BT-000004",
+                    "title": "Notification badge count not cleared",
+                    "status": "New",
+                    "unassigned": 1,
+                    "no_release": 1
+                },
+                {
+                    "defect_key": "BT-000005",
+                    "title": "Grade page slow for large classes",
+                    "status": "Triaged",
+                    "unassigned": 1,
+                    "no_release": 0
+                },
+                {
+                    "defect_key": "BT-000011",
+                    "title": "Refund amount not rounded to 2 decimals",
+                    "status": "New",
+                    "unassigned": 1,
+                    "no_release": 1
+                },
+                {
+                    "defect_key": "BT-000017",
+                    "title": "Remember-me cookie ignored after browser restart",
+                    "status": "Triaged",
+                    "unassigned": 1,
+                    "no_release": 0
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 0.9
+        },
+        {
+            "id": "SL-17",
+            "topic": "ORDER BY / LIMIT",
+            "title": "Latest five test runs",
+            "cmp": "rows",
+            "sql": "SELECT tr.test_run_id, tc.title, tr.result, tr.build_reference, tr.executed_at\nFROM test_runs tr\nJOIN test_cases tc ON tc.test_case_id = tr.test_case_id\nORDER BY tr.executed_at DESC\nLIMIT 5",
+            "verify_sql": "SELECT LEAST(5, COUNT(*)) FROM test_runs",
+            "expected": 5,
+            "actual": 5,
+            "result_rows": 5,
+            "first_rows": [
+                {
+                    "test_run_id": 6,
+                    "title": "Grade chart tooltip stays inside plot",
+                    "result": "Blocked",
+                    "build_reference": "v1.1.0-b4",
+                    "executed_at": "2026-10-31 00:31:59"
+                },
+                {
+                    "test_run_id": 3,
+                    "title": "Password reset link stays valid for 60 minutes",
+                    "result": "Fail",
+                    "build_reference": "v1.1.0-b2",
+                    "executed_at": "2026-10-27 00:31:59"
+                },
+                {
+                    "test_run_id": 4,
+                    "title": "Digest email is sent exactly once",
+                    "result": "Pass",
+                    "build_reference": "v1.1.0-b3",
+                    "executed_at": "2026-10-24 00:31:59"
+                },
+                {
+                    "test_run_id": 5,
+                    "title": "Pay button cannot double-charge",
+                    "result": "Pass",
+                    "build_reference": "v0.9.0-rc1",
+                    "executed_at": "2026-10-20 00:31:59"
+                },
+                {
+                    "test_run_id": 2,
+                    "title": "Grade export keeps one decimal place",
+                    "result": "Pass",
+                    "build_reference": "v1.0.0-rc3",
+                    "executed_at": "2026-09-22 00:31:59"
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 1.1
+        },
+        {
+            "id": "SL-18",
+            "topic": "UNION",
+            "title": "Combined work queue: open work and reopened defects",
+            "cmp": "rows",
+            "sql": "SELECT defect_key, title, status, 'open' AS queue FROM defects\nWHERE status IN ('New','Triaged','Assigned','In Progress','Ready for QA')\nUNION\nSELECT defect_key, title, status, 'reopened' FROM defects\nWHERE status = 'Reopened'\nORDER BY defect_key",
+            "verify_sql": "SELECT COUNT(*) FROM defects WHERE status IN ('New','Triaged','Assigned','In Progress','Ready for QA','Reopened')",
+            "expected": 11,
+            "actual": 11,
+            "result_rows": 11,
+            "first_rows": [
+                {
+                    "defect_key": "BT-000002",
+                    "title": "Grade export shows wrong decimal rounding",
+                    "status": "Reopened",
+                    "queue": "reopened"
+                },
+                {
+                    "defect_key": "BT-000003",
+                    "title": "Password reset link expires immediately",
+                    "status": "In Progress",
+                    "queue": "open"
+                },
+                {
+                    "defect_key": "BT-000004",
+                    "title": "Notification badge count not cleared",
+                    "status": "New",
+                    "queue": "open"
+                },
+                {
+                    "defect_key": "BT-000005",
+                    "title": "Grade page slow for large classes",
+                    "status": "Triaged",
+                    "queue": "open"
+                },
+                {
+                    "defect_key": "BT-000006",
+                    "title": "Attendance report omits last row",
+                    "status": "Assigned",
+                    "queue": "open"
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 1.1
+        },
+        {
+            "id": "SL-19",
+            "topic": "Audit trail (JOIN)",
+            "title": "Full history of a reopened defect (BT-000002)",
+            "cmp": "rows",
+            "sql": "SELECT h.created_at, h.event_type, h.old_value, h.new_value, a.display_name AS actor, h.note\nFROM defect_history h\nJOIN defects d ON d.defect_id = h.defect_id\nJOIN users a ON a.user_id = h.actor_id\nWHERE d.defect_key = 'BT-000002'\nORDER BY h.created_at, h.history_id",
+            "verify_sql": "SELECT COUNT(*) FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id WHERE d.defect_key = 'BT-000002'",
+            "expected": 10,
+            "actual": 10,
+            "result_rows": 10,
+            "first_rows": [
+                {
+                    "created_at": "2026-09-12 00:31:59",
+                    "event_type": "created",
+                    "old_value": null,
+                    "new_value": "New",
+                    "actor": "Sara Reporter (DEMO)",
+                    "note": "Defect reported"
+                },
+                {
+                    "created_at": "2026-09-13 00:31:59",
+                    "event_type": "status_change",
+                    "old_value": "New",
+                    "new_value": "Triaged",
+                    "actor": "Maya Manager (DEMO)",
+                    "note": null
+                },
+                {
+                    "created_at": "2026-09-14 00:31:59",
+                    "event_type": "status_change",
+                    "old_value": "Triaged",
+                    "new_value": "Assigned",
+                    "actor": "Maya Manager (DEMO)",
+                    "note": null
+                },
+                {
+                    "created_at": "2026-09-14 00:31:59",
+                    "event_type": "assignment",
+                    "old_value": null,
+                    "new_value": "Lina Dev (DEMO)",
+                    "actor": "Maya Manager (DEMO)",
+                    "note": "Assigned during triage"
+                },
+                {
+                    "created_at": "2026-09-16 00:31:59",
+                    "event_type": "status_change",
+                    "old_value": "Assigned",
+                    "new_value": "In Progress",
+                    "actor": "Lina Dev (DEMO)",
+                    "note": null
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 0.9
+        },
+        {
+            "id": "SL-20",
+            "topic": "Indexes / EXPLAIN",
+            "title": "Query plan for a filtered list",
+            "cmp": "show",
+            "sql": "EXPLAIN SELECT defect_key, title\nFROM defects\nWHERE project_id = 1 AND status = 'In Progress'\nORDER BY created_at DESC",
+            "verify_sql": "SELECT index_name, GROUP_CONCAT(column_name ORDER BY seq_in_index) AS columns_in_index\nFROM information_schema.statistics\nWHERE table_schema = DATABASE() AND table_name = 'defects'\nGROUP BY index_name ORDER BY index_name",
+            "expected": "fk_defects_target_project",
+            "actual": "1 row(s)",
+            "result_rows": 1,
+            "first_rows": [
+                {
+                    "id": 1,
+                    "select_type": "SIMPLE",
+                    "table": "defects",
+                    "type": "ref",
+                    "possible_keys": "idx_defects_filter,idx_defects_title_norm,idx_defects_project_reporter,idx_defects_project_assignee",
+                    "key": "idx_defects_filter",
+                    "key_len": "5",
+                    "ref": "const,const",
+                    "rows": "1",
+                    "Extra": "Using index condition; Using where; Using filesort"
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 0.9
+        },
+        {
+            "id": "SL-21",
+            "topic": "Dashboard reconciliation",
+            "title": "Dashboard totals straight from COUNT queries",
+            "cmp": "show",
+            "sql": "SELECT\n (SELECT COUNT(*) FROM defects WHERE status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')) AS open_defects,\n (SELECT COUNT(*) FROM defects WHERE severity='Critical' AND status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')) AS critical_open,\n (SELECT COUNT(*) FROM defects WHERE status='Ready for QA') AS ready_for_qa,\n (SELECT COUNT(*) FROM test_runs WHERE result='Fail') AS failed_qa_runs,\n (SELECT COUNT(*) FROM defects WHERE reopen_count > 0) AS reopened,\n (SELECT COUNT(*) FROM defects WHERE is_escaped = 1) AS `escaped`",
+            "verify_sql": "SELECT COUNT(*) FROM v_open_defects",
+            "expected": 12,
+            "actual": "1 row(s)",
+            "result_rows": 1,
+            "first_rows": [
+                {
+                    "open_defects": 12,
+                    "critical_open": 2,
+                    "ready_for_qa": 2,
+                    "failed_qa_runs": 1,
+                    "reopened": 1,
+                    "escaped": 2
+                }
+            ],
+            "status": "PASS",
+            "detail": "",
+            "ms": 4.5
+        }
+    ]
+}

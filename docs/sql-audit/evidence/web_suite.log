@@ -1,0 +1,56 @@
+PASS  anon /index.php redirects to login
+PASS  anon login page 200 + has csrf field
+PASS  POST login without csrf token → 419
+PASS  login wrong password → inline error, same session id
+PASS  admin login → 302 + session id regenerated
+PASS  admin /index.php → 200
+PASS  admin dashboard shows its name
+PASS  admin GET /sql_library.php → 200
+PASS  admin GET /admin.php → 200
+PASS  POST /projects.php with forged csrf → 419
+PASS  admin POST /logout.php (with csrf) → redirect to login
+PASS  after logout, /index.php → 302 login
+PASS  PM login → 302
+PASS  PM GET /sql_library.php → 403 (admin only)
+PASS  PM GET /admin.php → 403 (admin only)
+PASS  PM GET /qa.php → 200 (QA or PM page)
+PASS  invalid project key rejected with message
+PASS  duplicate project key rejected
+PASS  create project Q4 → redirect /projects.php
+PASS  Q4 appears on PM projects page
+PASS  add component to Q4 → redirect
+PASS  defect title 201 chars rejected (200 limit)
+PASS  defect title <5 chars rejected
+PASS  cross-project component rejected over HTTP
+PASS  create first defect in Q4 → redirect with id
+PASS  duplicate advisory shown before confirm
+PASS  duplicate creation allowed after confirm_dup
+PASS  admin adds Omar to Q4
+PASS  admin adds Nadia to Q4
+PASS  Rafi login → 302
+PASS  Rafi (non-member) GET Q4 defect → 404
+PASS  Rafi defect list hides Q4 project
+PASS  Rafi GET /qa.php → 403
+PASS  Rafi POST /qa.php → 403 (role wall)
+PASS  Rafi comment on own-project defect accepted
+PASS  PM triage New→Triaged
+PASS  PM triage assigns developer
+PASS  defect status now Assigned
+PASS  Omar (developer) cannot report defects → 403
+PASS  Omar GET /admin.php → 403
+PASS  Omar Assigned→In Progress
+PASS  Omar submits fix → Ready for QA
+PASS  defect status now Ready for QA
+PASS  QA run without valid test case rejected
+PASS  QA creates test case in Q4
+PASS  test case id parsed from cases view
+PASS  QA Fail run → defect back to In Progress
+PASS  defect back In Progress after QA fail
+PASS  Omar resubmits fix
+PASS  QA Pass run → Verified
+PASS  defect status Verified
+PASS  PM Verified→Closed
+PASS  defect shows Closed with a closed date
+PASS  admin (non-member) can view Q4 defect
+
+==== 54 passed, 0 failed ====

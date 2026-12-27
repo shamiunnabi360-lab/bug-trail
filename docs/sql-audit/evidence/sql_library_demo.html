@@ -1,0 +1,299 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SQL library – BugTrail</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/css/style.css"></head><body><a class="skip" href="#main">Skip to content</a><div class="shell"><aside class="side" aria-label="Main navigation"><a class="brand" href="index.php"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="6" cy="24" r="3.2" fill="#2ee59d"/><circle cx="16" cy="16" r="3.2" fill="#5aa9ff"/><circle cx="26" cy="8" r="3.2" fill="#ffd166"/><path d="M8.5 22 13.7 18M18.5 14 23.6 10" stroke="#ffffff55" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 4"/></svg><span>Bug<b>Trail</b></span></a><nav><ul><li><a href="index.php" class=""><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg><span>Dashboard</span></a></li><li><a href="defects.php" class=""><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v1H5v2h2v2H5v2h2v1a5 5 0 0 0 10 0v-1h2v-2h-2v-2h2V8h-2V7a5 5 0 0 0-5-5z"/></svg><span>Defects</span></a></li><li><a href="releases.php" class=""><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2 4 6v6c0 5 3.4 9.7 8 10 4.6-.3 8-5 8-10V6l-8-4z"/></svg><span>Releases</span></a></li><li><a href="projects.php" class=""><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg><span>Projects</span></a></li><li><a href="reports.php" class=""><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M5 9h3v10H5zm5-5h3v15h-3zm5 8h3v7h-3z"/></svg><span>Reports</span></a></li><li><a href="sql_library.php" class="on" aria-current="page"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3C7 3 3 4.8 3 7v10c0 2.2 4 4 9 4s9-1.8 9-4V7c0-2.2-4-4-9-4z"/></svg><span>SQL library</span></a></li><li><a href="admin.php" class=""><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4-2-.6a7 7 0 0 0-.7-1.7l1-1.8-2-2-1.8 1a7 7 0 0 0-.7-.7L13 3h-2l-.6 2.2a7 7 0 0 0-.7.7l-1.8-1-2 2 1 1.8a7 7 0 0 0-.7 1.7L3 11v2l2.2.6c.1.6.4 1.2.7 1.7l-1 1.8 2 2 1.8-1c.5.3 1.1.6 1.7.7L11 21h2l.6-2.2c.6-.1 1.2-.4 1.7-.7l1.8 1 2-2-1-1.8c.3-.5.6-1.1.7-1.7L21 13v-2z"/></svg><span>Admin</span></a></li></ul></nav><div class="side-foot"><div class="who"><span class="avatar">A</span><div><strong>Ada Admin (DEMO)</strong><small>Administrator</small></div></div><form method="post" action="logout.php"><input type="hidden" name="csrf" value="bcb092b60300eaee52841dfbebe310a24412fd4e935aca408cd26b2c02f5d743"><button class="btn ghost sm" type="submit">Log out</button></form></div></aside><main id="main" class="main" tabindex="-1"><header class="top"><h1>SQL library</h1><div class="top-actions"></div></header><div class="flash info">Every example below is a fixed query defined in <code>includes/sql_queries.php</code>, run live against the demo database, with an independent verification query. There is no free-form SQL box on purpose: an editor would execute with the application account.</div>
+
+<div class="card" style="margin-bottom:16px"><h2>Live demo: transaction &amp; constraints <span class="topic">Transactions · Constraints</span></h2>
+  <p class="muted" style="margin-top:0">Starts an InnoDB transaction, inserts and updates a scratch project, tries seven statements the schema must reject, then <b>rolls everything back</b>. Nothing is saved.</p>
+  <form method="post" data-confirm="Run the transaction demo? It always rolls back."><input type="hidden" name="csrf" value="bcb092b60300eaee52841dfbebe310a24412fd4e935aca408cd26b2c02f5d743"><button class="btn blue" type="submit">Run demo (rolls back)</button></form>
+    <div class="tbl-wrap" style="margin-top:12px"><table><thead><tr><th scope="col">Step</th><th scope="col">Outcome</th></tr></thead><tbody>
+      <tr><td>START TRANSACTION; rows with project_key = ZZ</td><td>0</td></tr>
+      <tr><td>INSERT INTO projects … (ZZ); rows with project_key = ZZ</td><td>1</td></tr>
+      <tr><td>UPDATE projects SET name = … WHERE project_key = ZZ</td><td>Scratch (renamed)</td></tr>
+      <tr><td>UNIQUE: INSERT a second project with key ZZ</td><td><span class="stat-pill pill-g">✓ rejected</span> Rejected by the database → Duplicate entry &#039;ZZ&#039; for key &#039;uq_projects_key&#039; (SQLSTATE 23000)</td></tr>
+      <tr><td>FOREIGN KEY: INSERT a defect with project_id = 999999</td><td><span class="stat-pill pill-g">✓ rejected</span> Rejected by the database → Cannot add or update a child row: a foreign key constraint fails (`bugtrail_sql_audit`.`defects`, CONSTRAINT `fk_defects_project` FOREIGN KEY (`project_id`) REFERENCES `projects` (`project_id`)) (SQLSTATE 23000)</td></tr>
+      <tr><td>NOT NULL: INSERT a defect with a NULL title</td><td><span class="stat-pill pill-g">✓ rejected</span> Rejected by the database → Column &#039;title&#039; cannot be null (SQLSTATE 23000)</td></tr>
+      <tr><td>ENUM / domain check: severity = Blocker</td><td><span class="stat-pill pill-g">✓ rejected</span> Rejected by the database → Data truncated for column &#039;severity&#039; at row 1 (SQLSTATE 01000)</td></tr>
+      <tr><td>CHECK: a Released release without released_at</td><td><span class="stat-pill pill-g">✓ rejected</span> Rejected by the database → CONSTRAINT `chk_release_released` failed for `bugtrail_sql_audit`.`releases` (SQLSTATE 23000)</td></tr>
+      <tr><td>Immutable history: UPDATE defect_history</td><td><span class="stat-pill pill-g">✓ rejected</span> Rejected by the database → defect_history is immutable: UPDATE rejected (SQLSTATE 45000)</td></tr>
+      <tr><td>Immutable history: DELETE FROM defect_history</td><td><span class="stat-pill pill-g">✓ rejected</span> Rejected by the database → defect_history is immutable: DELETE rejected (SQLSTATE 45000)</td></tr>
+      <tr><td>ROLLBACK; rows with project_key = ZZ</td><td>0</td></tr>
+  </tbody></table></div></div>
+
+<h2 style="margin:18px 0 10px">Topic index</h2>
+<p><span class="topic" style="margin-right:6px">SELECT / WHERE / IN / ORDER BY</span><span class="topic" style="margin-right:6px">JOINs</span><span class="topic" style="margin-right:6px">Aggregates / GROUP BY</span><span class="topic" style="margin-right:6px">HAVING</span><span class="topic" style="margin-right:6px">Aggregates</span><span class="topic" style="margin-right:6px">Subqueries</span><span class="topic" style="margin-right:6px">Subqueries (NOT EXISTS)</span><span class="topic" style="margin-right:6px">Subqueries (IN)</span><span class="topic" style="margin-right:6px">Views</span><span class="topic" style="margin-right:6px">JOIN + GROUP BY</span><span class="topic" style="margin-right:6px">JOINs (release readiness)</span><span class="topic" style="margin-right:6px">LIKE</span><span class="topic" style="margin-right:6px">BETWEEN</span><span class="topic" style="margin-right:6px">IS NULL</span><span class="topic" style="margin-right:6px">ORDER BY / LIMIT</span><span class="topic" style="margin-right:6px">UNION</span><span class="topic" style="margin-right:6px">Audit trail (JOIN)</span><span class="topic" style="margin-right:6px">Indexes / EXPLAIN</span><span class="topic" style="margin-right:6px">Dashboard reconciliation</span></p>
+
+<details class="q" open><summary><span class="topic">SELECT / WHERE / IN / ORDER BY</span> Early-stage work, most urgent first <span class="stat-pill pill-g">✓ reconciles (6)</span></summary>
+  <div class="body">
+    <p class="muted">IN filters on a list of statuses. Priority is an ENUM, so ORDER BY priority DESC sorts by declaration order (Urgent first).</p>
+    <pre class="code" id="sq0">SELECT defect_key, title, status, severity, priority
+FROM defects
+WHERE status IN (&#039;New&#039;, &#039;Triaged&#039;, &#039;In Progress&#039;)
+ORDER BY priority DESC, created_at ASC</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq0">Copy SQL</button></p>
+          <h3>Result (6 rows)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">defect_key</th><th scope="col">title</th><th scope="col">status</th><th scope="col">severity</th><th scope="col">priority</th></tr></thead><tbody><tr><td>BT-000003</td><td>Password reset link expires immediately</td><td>In Progress</td><td>Critical</td><td>Urgent</td></tr><tr><td>BT-000010</td><td>Coupon code accepts expired values</td><td>In Progress</td><td>High</td><td>High</td></tr><tr><td>BT-000005</td><td>Grade page slow for large classes</td><td>Triaged</td><td>Medium</td><td>High</td></tr><tr><td>BT-000017</td><td>Remember-me cookie ignored after browser restart</td><td>Triaged</td><td>Medium</td><td>Medium</td></tr><tr><td>BT-000011</td><td>Refund amount not rounded to 2 decimals</td><td>New</td><td>Medium</td><td>Medium</td></tr><tr><td>BT-000004</td><td>Notification badge count not cleared</td><td>New</td><td>Low</td><td>Low</td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT COUNT(*) FROM defects WHERE status = &#039;New&#039; OR status = &#039;Triaged&#039; OR status = &#039;In Progress&#039;</pre>
+            </div></details>
+<details class="q" open><summary><span class="topic">JOINs</span> Defect with project, reporter and assignee <span class="stat-pill pill-g">✓ reconciles (17)</span></summary>
+  <div class="body">
+    <p class="muted">INNER JOINs for mandatory parents, LEFT JOIN for the optional assignee so unassigned defects are kept.</p>
+    <pre class="code" id="sq1">SELECT d.defect_key, d.title, p.name AS project_name,
+       reporter.display_name AS reporter,
+       assignee.display_name AS assignee
+FROM defects d
+JOIN projects p ON p.project_id = d.project_id
+JOIN users reporter ON reporter.user_id = d.reporter_id
+LEFT JOIN users assignee ON assignee.user_id = d.assignee_id
+ORDER BY d.defect_id</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq1">Copy SQL</button></p>
+          <h3>Result (17 rows)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">defect_key</th><th scope="col">title</th><th scope="col">project_name</th><th scope="col">reporter</th><th scope="col">assignee</th></tr></thead><tbody><tr><td>BT-000001</td><td>Login fails with trailing space in email</td><td>Campus Portal</td><td>Rafi Reporter (DEMO)</td><td>Omar Dev (DEMO)</td></tr><tr><td>BT-000002</td><td>Grade export shows wrong decimal rounding</td><td>Campus Portal</td><td>Sara Reporter (DEMO)</td><td>Lina Dev (DEMO)</td></tr><tr><td>BT-000003</td><td>Password reset link expires immediately</td><td>Campus Portal</td><td>Rafi Reporter (DEMO)</td><td>Omar Dev (DEMO)</td></tr><tr><td>BT-000004</td><td>Notification badge count not cleared</td><td>Campus Portal</td><td>Sara Reporter (DEMO)</td><td><span class="muted">NULL</span></td></tr><tr><td>BT-000005</td><td>Grade page slow for large classes</td><td>Campus Portal</td><td>Rafi Reporter (DEMO)</td><td><span class="muted">NULL</span></td></tr><tr><td>BT-000006</td><td>Attendance report omits last row</td><td>Campus Portal</td><td>Sara Reporter (DEMO)</td><td>Lina Dev (DEMO)</td></tr><tr><td>BT-000007</td><td>Session not invalidated after logout</td><td>Campus Portal</td><td>Rafi Reporter (DEMO)</td><td>Omar Dev (DEMO)</td></tr><tr><td>BT-000008</td><td>Email digest sent twice</td><td>Campus Portal</td><td>Sara Reporter (DEMO)</td><td>Lina Dev (DEMO)</td></tr><tr><td>BT-000009</td><td>Duplicate charge when Pay is double-clicked</td><td>Pay Gateway</td><td>Rafi Reporter (DEMO)</td><td>Omar Dev (DEMO)</td></tr><tr><td>BT-000010</td><td>Coupon code accepts expired values</td><td>Pay Gateway</td><td>Sara Reporter (DEMO)</td><td>Lina Dev (DEMO)</td></tr><tr><td>BT-000011</td><td>Refund amount not rounded to 2 decimals</td><td>Pay Gateway</td><td>Rafi Reporter (DEMO)</td><td><span class="muted">NULL</span></td></tr><tr><td>BT-000012</td><td>Refund email missing order id</td><td>Pay Gateway</td><td>Sara Reporter (DEMO)</td><td>Omar Dev (DEMO)</td></tr><tr><td>BT-000013</td><td>Login page footer has a typo</td><td>Campus Portal</td><td>Rafi Reporter (DEMO)</td><td><span class="muted">NULL</span></td></tr><tr><td>BT-000014</td><td>Checkout crashes on empty cart</td><td>Pay Gateway</td><td>Rafi Reporter (DEMO)</td><td>Lina Dev (DEMO)</td></tr><tr><td>BT-000015</td><td>Refund status label shows raw code</td><td>Pay Gateway</td><td>Sara Reporter (DEMO)</td><td><span class="muted">NULL</span></td></tr><tr><td>BT-000016</td><td>Grade chart tooltip overlaps axis</td><td>Campus Portal</td><td>Rafi Reporter (DEMO)</td><td>Omar Dev (DEMO)</td></tr><tr><td>BT-000017</td><td>Remember-me cookie ignored after browser restart</td><td>Campus Portal</td><td>Sara Reporter (DEMO)</td><td><span class="muted">NULL</span></td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT COUNT(*) FROM defects</pre>
+            </div></details>
+<details class="q"><summary><span class="topic">Aggregates / GROUP BY</span> Defect counts by status <span class="stat-pill pill-g">✓ reconciles (17)</span></summary>
+  <div class="body">
+    <p class="muted">COUNT(*) with GROUP BY. The counts must add up to the total number of defects.</p>
+    <pre class="code" id="sq2">SELECT status, COUNT(*) AS defect_count
+FROM defects
+GROUP BY status
+ORDER BY defect_count DESC, status</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq2">Copy SQL</button></p>
+          <h3>Result (11 rows)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">status</th><th scope="col">defect_count</th></tr></thead><tbody><tr><td>New</td><td>2</td></tr><tr><td>Triaged</td><td>2</td></tr><tr><td>Assigned</td><td>2</td></tr><tr><td>In Progress</td><td>2</td></tr><tr><td>Ready for QA</td><td>2</td></tr><tr><td>Closed</td><td>2</td></tr><tr><td>Verified</td><td>1</td></tr><tr><td>Reopened</td><td>1</td></tr><tr><td>Duplicate</td><td>1</td></tr><tr><td>Not Reproducible</td><td>1</td></tr><tr><td>Won&#039;t Fix</td><td>1</td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT COUNT(*) FROM defects</pre>
+            </div></details>
+<details class="q"><summary><span class="topic">HAVING</span> Components with at least five defects <span class="stat-pill pill-g">✓ reconciles (1)</span></summary>
+  <div class="body">
+    <p class="muted">WHERE filters rows before grouping; HAVING filters the groups afterwards.</p>
+    <pre class="code" id="sq3">SELECT c.name, COUNT(d.defect_id) AS defect_count
+FROM components c
+JOIN defects d ON d.component_id = c.component_id
+GROUP BY c.component_id, c.name
+HAVING COUNT(d.defect_id) &gt;= 5</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq3">Copy SQL</button></p>
+          <h3>Result (1 row)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">name</th><th scope="col">defect_count</th></tr></thead><tbody><tr><td>Login</td><td>5</td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT COUNT(*) FROM (SELECT component_id FROM defects WHERE component_id IS NOT NULL GROUP BY component_id HAVING COUNT(*) &gt;= 5) t</pre>
+            </div></details>
+<details class="q"><summary><span class="topic">Aggregates</span> Average days from report to close, per project <span class="stat-pill pill-g">✓ reconciles (2)</span></summary>
+  <div class="body">
+    <p class="muted">AVG over TIMESTAMPDIFF; only defects that have a closed_at value contribute.</p>
+    <pre class="code" id="sq4">SELECT p.project_key, COUNT(*) AS closed_defects,
+       ROUND(AVG(TIMESTAMPDIFF(HOUR, d.created_at, d.closed_at)) / 24, 1) AS avg_days_to_close
+FROM defects d
+JOIN projects p ON p.project_id = d.project_id
+WHERE d.status = &#039;Closed&#039;
+GROUP BY p.project_id, p.project_key</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq4">Copy SQL</button></p>
+          <h3>Result (2 rows)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">project_key</th><th scope="col">closed_defects</th><th scope="col">avg_days_to_close</th></tr></thead><tbody><tr><td>CP</td><td>1</td><td>15.0</td></tr><tr><td>PG</td><td>1</td><td>15.0</td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT COUNT(*) FROM defects WHERE status = &#039;Closed&#039;</pre>
+            </div></details>
+<details class="q"><summary><span class="topic">Subqueries</span> Open defects older than the average open defect </summary>
+  <div class="body">
+    <p class="muted">A scalar subquery computes the average age once; the outer query compares each defect with it.</p>
+    <pre class="code" id="sq5">SELECT defect_key, title, status, created_at
+FROM defects
+WHERE closed_at IS NULL
+  AND TIMESTAMPDIFF(DAY, created_at, NOW()) &gt; (
+        SELECT AVG(TIMESTAMPDIFF(DAY, created_at, NOW()))
+        FROM defects WHERE closed_at IS NULL)
+ORDER BY created_at</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq5">Copy SQL</button></p>
+          <h3>Result (3 rows)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">defect_key</th><th scope="col">title</th><th scope="col">status</th><th scope="col">created_at</th></tr></thead><tbody><tr><td>BT-000002</td><td>Grade export shows wrong decimal rounding</td><td>Reopened</td><td>2026-09-11 23:44:10</td></tr><tr><td>BT-000008</td><td>Email digest sent twice</td><td>Verified</td><td>2026-10-11 23:44:10</td></tr><tr><td>BT-000003</td><td>Password reset link expires immediately</td><td>In Progress</td><td>2026-10-19 23:44:10</td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT ROUND(AVG(TIMESTAMPDIFF(DAY, created_at, NOW())), 2) AS average_open_age_days FROM defects WHERE closed_at IS NULL</pre>
+      <div class="tbl-wrap"><table><thead><tr><th scope="col">average_open_age_days</th></tr></thead><tbody><tr><td>11.17</td></tr></tbody></table></div>      </div></details>
+<details class="q"><summary><span class="topic">Subqueries (NOT EXISTS)</span> Projects with no defects <span class="stat-pill pill-g">✓ reconciles (1)</span></summary>
+  <div class="body">
+    <p class="muted">Correlated NOT EXISTS subquery. Seed data keeps the &quot;Legacy Tools&quot; project defect-free on purpose.</p>
+    <pre class="code" id="sq6">SELECT p.project_id, p.project_key, p.name
+FROM projects p
+WHERE NOT EXISTS (
+  SELECT 1 FROM defects d WHERE d.project_id = p.project_id
+)</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq6">Copy SQL</button></p>
+          <h3>Result (1 row)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">project_id</th><th scope="col">project_key</th><th scope="col">name</th></tr></thead><tbody><tr><td>3</td><td>LT</td><td>Legacy Tools</td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT COUNT(*) FROM projects p LEFT JOIN defects d ON d.project_id = p.project_id WHERE d.defect_id IS NULL</pre>
+            </div></details>
+<details class="q"><summary><span class="topic">Subqueries (IN)</span> Releases with unresolved critical defects <span class="stat-pill pill-g">✓ reconciles (1)</span></summary>
+  <div class="body">
+    <p class="muted">IN with a subquery returns releases that appear in the set of releases targeted by unresolved Critical defects.</p>
+    <pre class="code" id="sq7">SELECT r.release_id, r.version, r.status
+FROM releases r
+WHERE r.release_id IN (
+  SELECT d.target_release_id FROM defects d
+  WHERE d.severity = &#039;Critical&#039;
+    AND d.target_release_id IS NOT NULL
+    AND d.status NOT IN (&#039;Verified&#039;,&#039;Closed&#039;,&#039;Duplicate&#039;,&#039;Not Reproducible&#039;,&#039;Won&#039;&#039;t Fix&#039;))</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq7">Copy SQL</button></p>
+          <h3>Result (1 row)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">release_id</th><th scope="col">version</th><th scope="col">status</th></tr></thead><tbody><tr><td>2</td><td>1.1.0</td><td>In QA</td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT COUNT(DISTINCT target_release_id) FROM defects WHERE severity = &#039;Critical&#039; AND target_release_id IS NOT NULL AND status NOT IN (&#039;Verified&#039;,&#039;Closed&#039;,&#039;Duplicate&#039;,&#039;Not Reproducible&#039;,&#039;Won&#039;&#039;t Fix&#039;)</pre>
+            </div></details>
+<details class="q"><summary><span class="topic">Views</span> Query the v_open_defects view <span class="stat-pill pill-g">✓ reconciles (12)</span></summary>
+  <div class="body">
+    <p class="muted">The view hides the “open means not Closed / Duplicate / Not Reproducible / Won&#039;t Fix” rule so every report uses one definition.</p>
+    <pre class="code" id="sq8">SELECT * FROM v_open_defects
+ORDER BY priority DESC, created_at ASC</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq8">Copy SQL</button></p>
+          <h3>Result (12 rows)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">defect_id</th><th scope="col">defect_key</th><th scope="col">project_id</th><th scope="col">component_id</th><th scope="col">title</th><th scope="col">severity</th><th scope="col">priority</th><th scope="col">status</th><th scope="col">assignee_id</th><th scope="col">target_release_id</th><th scope="col">created_at</th></tr></thead><tbody><tr><td>3</td><td>BT-000003</td><td>1</td><td>1</td><td>Password reset link expires immediately</td><td>Critical</td><td>Urgent</td><td>In Progress</td><td>3</td><td>2</td><td>2026-10-19 23:44:10</td></tr><tr><td>7</td><td>BT-000007</td><td>1</td><td>1</td><td>Session not invalidated after logout</td><td>Critical</td><td>Urgent</td><td>Ready for QA</td><td>3</td><td>2</td><td>2026-10-22 23:44:10</td></tr><tr><td>14</td><td>BT-000014</td><td>2</td><td>4</td><td>Checkout crashes on empty cart</td><td>High</td><td>High</td><td>Assigned</td><td>4</td><td>5</td><td>2026-10-22 23:44:10</td></tr><tr><td>10</td><td>BT-000010</td><td>2</td><td>4</td><td>Coupon code accepts expired values</td><td>High</td><td>High</td><td>In Progress</td><td>4</td><td>5</td><td>2026-10-23 23:44:10</td></tr><tr><td>5</td><td>BT-000005</td><td>1</td><td>2</td><td>Grade page slow for large classes</td><td>Medium</td><td>High</td><td>Triaged</td><td><span class="muted">NULL</span></td><td>2</td><td>2026-10-25 23:44:10</td></tr><tr><td>6</td><td>BT-000006</td><td>1</td><td>6</td><td>Attendance report omits last row</td><td>High</td><td>High</td><td>Assigned</td><td>4</td><td>2</td><td>2026-10-26 23:44:10</td></tr><tr><td>2</td><td>BT-000002</td><td>1</td><td>2</td><td>Grade export shows wrong decimal rounding</td><td>Medium</td><td>Medium</td><td>Reopened</td><td>4</td><td>2</td><td>2026-09-11 23:44:10</td></tr><tr><td>8</td><td>BT-000008</td><td>1</td><td>3</td><td>Email digest sent twice</td><td>Medium</td><td>Medium</td><td>Verified</td><td>4</td><td>2</td><td>2026-10-11 23:44:10</td></tr><tr><td>16</td><td>BT-000016</td><td>1</td><td>2</td><td>Grade chart tooltip overlaps axis</td><td>Low</td><td>Medium</td><td>Ready for QA</td><td>3</td><td>2</td><td>2026-10-23 23:44:10</td></tr><tr><td>17</td><td>BT-000017</td><td>1</td><td>1</td><td>Remember-me cookie ignored after browser restart</td><td>Medium</td><td>Medium</td><td>Triaged</td><td><span class="muted">NULL</span></td><td>3</td><td>2026-10-27 23:44:10</td></tr><tr><td>11</td><td>BT-000011</td><td>2</td><td>5</td><td>Refund amount not rounded to 2 decimals</td><td>Medium</td><td>Medium</td><td>New</td><td><span class="muted">NULL</span></td><td><span class="muted">NULL</span></td><td>2026-10-30 23:44:10</td></tr><tr><td>4</td><td>BT-000004</td><td>1</td><td>3</td><td>Notification badge count not cleared</td><td>Low</td><td>Low</td><td>New</td><td><span class="muted">NULL</span></td><td><span class="muted">NULL</span></td><td>2026-10-29 23:44:10</td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT COUNT(*) FROM defects WHERE status NOT IN (&#039;Closed&#039;,&#039;Duplicate&#039;,&#039;Not Reproducible&#039;,&#039;Won&#039;&#039;t Fix&#039;)</pre>
+            </div></details>
+<details class="q"><summary><span class="topic">Views</span> v_release_readiness <span class="stat-pill pill-g">✓ reconciles (5)</span></summary>
+  <div class="body">
+    <p class="muted">A view built from correlated subqueries: one row per release with its blockers, failed QA runs and escaped defects.</p>
+    <pre class="code" id="sq9">SELECT release_id, project_key, version, status, targeted_defects,
+       unresolved_high_critical, failed_qa_runs, escaped_defects
+FROM v_release_readiness
+ORDER BY project_key, version</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq9">Copy SQL</button></p>
+          <h3>Result (5 rows)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">release_id</th><th scope="col">project_key</th><th scope="col">version</th><th scope="col">status</th><th scope="col">targeted_defects</th><th scope="col">unresolved_high_critical</th><th scope="col">failed_qa_runs</th><th scope="col">escaped_defects</th></tr></thead><tbody><tr><td>1</td><td>CP</td><td>1.0.0</td><td>Released</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>2</td><td>CP</td><td>1.1.0</td><td>In QA</td><td>7</td><td>3</td><td>1</td><td>0</td></tr><tr><td>3</td><td>CP</td><td>1.2.0</td><td>Planned</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>4</td><td>PG</td><td>0.9.0</td><td>Released</td><td>0</td><td>0</td><td>0</td><td>2</td></tr><tr><td>5</td><td>PG</td><td>1.0.0</td><td>Planned</td><td>3</td><td>2</td><td>0</td><td>0</td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT COUNT(*) FROM releases</pre>
+            </div></details>
+<details class="q"><summary><span class="topic">Views</span> v_qa_failure_summary and v_defect_summary_by_project <span class="stat-pill pill-g">✓ reconciles (17)</span></summary>
+  <div class="body">
+    <p class="muted">Two more views: QA failures per defect, and a one-row-per-project health summary.</p>
+    <pre class="code" id="sq10">SELECT * FROM v_defect_summary_by_project ORDER BY project_key</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq10">Copy SQL</button></p>
+          <h3>Result (3 rows)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">project_id</th><th scope="col">project_key</th><th scope="col">project_name</th><th scope="col">total_defects</th><th scope="col">open_defects</th><th scope="col">closed_defects</th><th scope="col">critical_open</th><th scope="col">escaped_defects</th><th scope="col">reopened_defects</th></tr></thead><tbody><tr><td>1</td><td>CP</td><td>Campus Portal</td><td>11</td><td>9</td><td>1</td><td>2</td><td>0</td><td>1</td></tr><tr><td>3</td><td>LT</td><td>Legacy Tools</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>2</td><td>PG</td><td>Pay Gateway</td><td>6</td><td>3</td><td>1</td><td>0</td><td>2</td><td>0</td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT COUNT(*) FROM defects</pre>
+            </div></details>
+<details class="q"><summary><span class="topic">JOIN + GROUP BY</span> QA failures per defect <span class="stat-pill pill-g">✓ reconciles (1)</span></summary>
+  <div class="body">
+    <p class="muted">Joins defects to their failed test runs and counts them.</p>
+    <pre class="code" id="sq11">SELECT d.defect_key, d.title, COUNT(tr.test_run_id) AS failed_runs
+FROM defects d
+JOIN test_runs tr ON tr.defect_id = d.defect_id
+WHERE tr.result = &#039;Fail&#039;
+GROUP BY d.defect_id, d.defect_key, d.title
+ORDER BY failed_runs DESC</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq11">Copy SQL</button></p>
+          <h3>Result (1 row)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">defect_key</th><th scope="col">title</th><th scope="col">failed_runs</th></tr></thead><tbody><tr><td>BT-000003</td><td>Password reset link expires immediately</td><td>1</td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT COUNT(*) FROM test_runs WHERE result = &#039;Fail&#039; AND defect_id IS NOT NULL</pre>
+            </div></details>
+<details class="q"><summary><span class="topic">JOINs (release readiness)</span> Unresolved High/Critical defects in open releases <span class="stat-pill pill-g">✓ reconciles (5)</span></summary>
+  <div class="body">
+    <p class="muted">The release-readiness blockers list, written as a plain JOIN. The count must match the view&#039;s total for Planned and In QA releases.</p>
+    <pre class="code" id="sq12">SELECT r.version, d.defect_key, d.title, d.severity, d.status
+FROM releases r
+JOIN defects d ON d.target_release_id = r.release_id
+WHERE r.status IN (&#039;Planned&#039;, &#039;In QA&#039;)
+  AND d.severity IN (&#039;High&#039;, &#039;Critical&#039;)
+  AND d.status NOT IN (&#039;Verified&#039;,&#039;Closed&#039;,&#039;Duplicate&#039;,&#039;Not Reproducible&#039;,&#039;Won&#039;&#039;t Fix&#039;)
+ORDER BY r.version, d.severity DESC</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq12">Copy SQL</button></p>
+          <h3>Result (5 rows)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">version</th><th scope="col">defect_key</th><th scope="col">title</th><th scope="col">severity</th><th scope="col">status</th></tr></thead><tbody><tr><td>1.0.0</td><td>BT-000010</td><td>Coupon code accepts expired values</td><td>High</td><td>In Progress</td></tr><tr><td>1.0.0</td><td>BT-000014</td><td>Checkout crashes on empty cart</td><td>High</td><td>Assigned</td></tr><tr><td>1.1.0</td><td>BT-000007</td><td>Session not invalidated after logout</td><td>Critical</td><td>Ready for QA</td></tr><tr><td>1.1.0</td><td>BT-000003</td><td>Password reset link expires immediately</td><td>Critical</td><td>In Progress</td></tr><tr><td>1.1.0</td><td>BT-000006</td><td>Attendance report omits last row</td><td>High</td><td>Assigned</td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT COALESCE(SUM(unresolved_high_critical), 0) FROM v_release_readiness WHERE status IN (&#039;Planned&#039;, &#039;In QA&#039;)</pre>
+            </div></details>
+<details class="q"><summary><span class="topic">LIKE</span> Title search <span class="stat-pill pill-g">✓ reconciles (3)</span></summary>
+  <div class="body">
+    <p class="muted">Pattern matching with % wildcards (the defect list search box uses the same idea, with escaped input and a prepared statement).</p>
+    <pre class="code" id="sq13">SELECT defect_key, title, status
+FROM defects
+WHERE title LIKE &#039;%login%&#039; OR title LIKE &#039;%logout%&#039;
+ORDER BY defect_key</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq13">Copy SQL</button></p>
+          <h3>Result (3 rows)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">defect_key</th><th scope="col">title</th><th scope="col">status</th></tr></thead><tbody><tr><td>BT-000001</td><td>Login fails with trailing space in email</td><td>Closed</td></tr><tr><td>BT-000007</td><td>Session not invalidated after logout</td><td>Ready for QA</td></tr><tr><td>BT-000013</td><td>Login page footer has a typo</td><td>Duplicate</td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT COUNT(*) FROM defects WHERE LOWER(title) REGEXP &#039;login|logout&#039;</pre>
+            </div></details>
+<details class="q"><summary><span class="topic">BETWEEN</span> Defects reported in the last 14 days <span class="stat-pill pill-g">✓ reconciles (10)</span></summary>
+  <div class="body">
+    <p class="muted">BETWEEN is inclusive on both ends.</p>
+    <pre class="code" id="sq14">SELECT defect_key, title, created_at
+FROM defects
+WHERE created_at BETWEEN DATE_SUB(NOW(), INTERVAL 14 DAY) AND NOW()
+ORDER BY created_at DESC</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq14">Copy SQL</button></p>
+          <h3>Result (10 rows)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">defect_key</th><th scope="col">title</th><th scope="col">created_at</th></tr></thead><tbody><tr><td>BT-000011</td><td>Refund amount not rounded to 2 decimals</td><td>2026-10-30 23:44:10</td></tr><tr><td>BT-000004</td><td>Notification badge count not cleared</td><td>2026-10-29 23:44:10</td></tr><tr><td>BT-000017</td><td>Remember-me cookie ignored after browser restart</td><td>2026-10-27 23:44:10</td></tr><tr><td>BT-000006</td><td>Attendance report omits last row</td><td>2026-10-26 23:44:10</td></tr><tr><td>BT-000005</td><td>Grade page slow for large classes</td><td>2026-10-25 23:44:10</td></tr><tr><td>BT-000016</td><td>Grade chart tooltip overlaps axis</td><td>2026-10-23 23:44:10</td></tr><tr><td>BT-000010</td><td>Coupon code accepts expired values</td><td>2026-10-23 23:44:10</td></tr><tr><td>BT-000014</td><td>Checkout crashes on empty cart</td><td>2026-10-22 23:44:10</td></tr><tr><td>BT-000007</td><td>Session not invalidated after logout</td><td>2026-10-22 23:44:10</td></tr><tr><td>BT-000003</td><td>Password reset link expires immediately</td><td>2026-10-19 23:44:10</td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT COUNT(*) FROM defects WHERE created_at &gt;= DATE_SUB(NOW(), INTERVAL 14 DAY) AND created_at &lt;= NOW()</pre>
+            </div></details>
+<details class="q"><summary><span class="topic">IS NULL</span> Unassigned open defects / defects with no release <span class="stat-pill pill-g">✓ reconciles (4)</span></summary>
+  <div class="body">
+    <p class="muted">NULL is never equal to anything, so use IS NULL, not = NULL.</p>
+    <pre class="code" id="sq15">SELECT defect_key, title, status,
+       assignee_id IS NULL AS unassigned,
+       target_release_id IS NULL AS no_release
+FROM defects
+WHERE (assignee_id IS NULL OR target_release_id IS NULL)
+  AND status NOT IN (&#039;Closed&#039;,&#039;Duplicate&#039;,&#039;Not Reproducible&#039;,&#039;Won&#039;&#039;t Fix&#039;)
+ORDER BY defect_key</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq15">Copy SQL</button></p>
+          <h3>Result (4 rows)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">defect_key</th><th scope="col">title</th><th scope="col">status</th><th scope="col">unassigned</th><th scope="col">no_release</th></tr></thead><tbody><tr><td>BT-000004</td><td>Notification badge count not cleared</td><td>New</td><td>1</td><td>1</td></tr><tr><td>BT-000005</td><td>Grade page slow for large classes</td><td>Triaged</td><td>1</td><td>0</td></tr><tr><td>BT-000011</td><td>Refund amount not rounded to 2 decimals</td><td>New</td><td>1</td><td>1</td></tr><tr><td>BT-000017</td><td>Remember-me cookie ignored after browser restart</td><td>Triaged</td><td>1</td><td>0</td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT COUNT(*) FROM defects WHERE NOT (assignee_id IS NOT NULL AND target_release_id IS NOT NULL) AND status NOT IN (&#039;Closed&#039;,&#039;Duplicate&#039;,&#039;Not Reproducible&#039;,&#039;Won&#039;&#039;t Fix&#039;)</pre>
+            </div></details>
+<details class="q"><summary><span class="topic">ORDER BY / LIMIT</span> Latest five test runs <span class="stat-pill pill-g">✓ reconciles (5)</span></summary>
+  <div class="body">
+    <p class="muted">Sort newest first and keep only five rows.</p>
+    <pre class="code" id="sq16">SELECT tr.test_run_id, tc.title, tr.result, tr.build_reference, tr.executed_at
+FROM test_runs tr
+JOIN test_cases tc ON tc.test_case_id = tr.test_case_id
+ORDER BY tr.executed_at DESC
+LIMIT 5</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq16">Copy SQL</button></p>
+          <h3>Result (5 rows)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">test_run_id</th><th scope="col">title</th><th scope="col">result</th><th scope="col">build_reference</th><th scope="col">executed_at</th></tr></thead><tbody><tr><td>6</td><td>Grade chart tooltip stays inside plot</td><td>Blocked</td><td>v1.1.0-b4</td><td>2026-10-30 23:44:10</td></tr><tr><td>3</td><td>Password reset link stays valid for 60 minutes</td><td>Fail</td><td>v1.1.0-b2</td><td>2026-10-26 23:44:10</td></tr><tr><td>4</td><td>Digest email is sent exactly once</td><td>Pass</td><td>v1.1.0-b3</td><td>2026-10-23 23:44:10</td></tr><tr><td>5</td><td>Pay button cannot double-charge</td><td>Pass</td><td>v0.9.0-rc1</td><td>2026-10-19 23:44:10</td></tr><tr><td>2</td><td>Grade export keeps one decimal place</td><td>Pass</td><td>v1.0.0-rc3</td><td>2026-09-21 23:44:10</td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT LEAST(5, COUNT(*)) FROM test_runs</pre>
+            </div></details>
+<details class="q"><summary><span class="topic">UNION</span> Combined work queue: open work and reopened defects <span class="stat-pill pill-g">✓ reconciles (11)</span></summary>
+  <div class="body">
+    <p class="muted">UNION removes duplicate rows; a defect that is both open and reopened appears once.</p>
+    <pre class="code" id="sq17">SELECT defect_key, title, status, &#039;open&#039; AS queue FROM defects
+WHERE status IN (&#039;New&#039;,&#039;Triaged&#039;,&#039;Assigned&#039;,&#039;In Progress&#039;,&#039;Ready for QA&#039;)
+UNION
+SELECT defect_key, title, status, &#039;reopened&#039; FROM defects
+WHERE status = &#039;Reopened&#039;
+ORDER BY defect_key</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq17">Copy SQL</button></p>
+          <h3>Result (11 rows)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">defect_key</th><th scope="col">title</th><th scope="col">status</th><th scope="col">queue</th></tr></thead><tbody><tr><td>BT-000002</td><td>Grade export shows wrong decimal rounding</td><td>Reopened</td><td>reopened</td></tr><tr><td>BT-000003</td><td>Password reset link expires immediately</td><td>In Progress</td><td>open</td></tr><tr><td>BT-000004</td><td>Notification badge count not cleared</td><td>New</td><td>open</td></tr><tr><td>BT-000005</td><td>Grade page slow for large classes</td><td>Triaged</td><td>open</td></tr><tr><td>BT-000006</td><td>Attendance report omits last row</td><td>Assigned</td><td>open</td></tr><tr><td>BT-000007</td><td>Session not invalidated after logout</td><td>Ready for QA</td><td>open</td></tr><tr><td>BT-000010</td><td>Coupon code accepts expired values</td><td>In Progress</td><td>open</td></tr><tr><td>BT-000011</td><td>Refund amount not rounded to 2 decimals</td><td>New</td><td>open</td></tr><tr><td>BT-000014</td><td>Checkout crashes on empty cart</td><td>Assigned</td><td>open</td></tr><tr><td>BT-000016</td><td>Grade chart tooltip overlaps axis</td><td>Ready for QA</td><td>open</td></tr><tr><td>BT-000017</td><td>Remember-me cookie ignored after browser restart</td><td>Triaged</td><td>open</td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT COUNT(*) FROM defects WHERE status IN (&#039;New&#039;,&#039;Triaged&#039;,&#039;Assigned&#039;,&#039;In Progress&#039;,&#039;Ready for QA&#039;,&#039;Reopened&#039;)</pre>
+            </div></details>
+<details class="q"><summary><span class="topic">Audit trail (JOIN)</span> Full history of a reopened defect (BT-000002) <span class="stat-pill pill-g">✓ reconciles (10)</span></summary>
+  <div class="body">
+    <p class="muted">History is append-only, so the earlier Closed event is still there next to the Reopened event.</p>
+    <pre class="code" id="sq18">SELECT h.created_at, h.event_type, h.old_value, h.new_value, a.display_name AS actor, h.note
+FROM defect_history h
+JOIN defects d ON d.defect_id = h.defect_id
+JOIN users a ON a.user_id = h.actor_id
+WHERE d.defect_key = &#039;BT-000002&#039;
+ORDER BY h.created_at, h.history_id</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq18">Copy SQL</button></p>
+          <h3>Result (10 rows)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">created_at</th><th scope="col">event_type</th><th scope="col">old_value</th><th scope="col">new_value</th><th scope="col">actor</th><th scope="col">note</th></tr></thead><tbody><tr><td>2026-09-11 23:44:10</td><td>created</td><td><span class="muted">NULL</span></td><td>New</td><td>Sara Reporter (DEMO)</td><td>Defect reported</td></tr><tr><td>2026-09-12 23:44:10</td><td>status_change</td><td>New</td><td>Triaged</td><td>Maya Manager (DEMO)</td><td><span class="muted">NULL</span></td></tr><tr><td>2026-09-13 23:44:10</td><td>status_change</td><td>Triaged</td><td>Assigned</td><td>Maya Manager (DEMO)</td><td><span class="muted">NULL</span></td></tr><tr><td>2026-09-13 23:44:10</td><td>assignment</td><td><span class="muted">NULL</span></td><td>Lina Dev (DEMO)</td><td>Maya Manager (DEMO)</td><td>Assigned during triage</td></tr><tr><td>2026-09-15 23:44:10</td><td>status_change</td><td>Assigned</td><td>In Progress</td><td>Lina Dev (DEMO)</td><td><span class="muted">NULL</span></td></tr><tr><td>2026-09-19 23:44:10</td><td>status_change</td><td>In Progress</td><td>Ready for QA</td><td>Lina Dev (DEMO)</td><td><span class="muted">NULL</span></td></tr><tr><td>2026-09-21 23:44:10</td><td>status_change</td><td>Ready for QA</td><td>Verified</td><td>Nadia QA (DEMO)</td><td>QA Pass recorded.</td></tr><tr><td>2026-09-21 23:44:10</td><td>qa_result</td><td><span class="muted">NULL</span></td><td>Pass</td><td>Nadia QA (DEMO)</td><td>Run #2 (v1.0.0-rc3)</td></tr><tr><td>2026-09-23 23:44:10</td><td>status_change</td><td>Verified</td><td>Closed</td><td>Maya Manager (DEMO)</td><td><span class="muted">NULL</span></td></tr><tr><td>2026-10-11 23:44:10</td><td>status_change</td><td>Closed</td><td>Reopened</td><td>Maya Manager (DEMO)</td><td>Rounding bug seen again on a new term&#039;s export.</td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT COUNT(*) FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id WHERE d.defect_key = &#039;BT-000002&#039;</pre>
+            </div></details>
+<details class="q"><summary><span class="topic">Indexes / EXPLAIN</span> Query plan for a filtered list </summary>
+  <div class="body">
+    <p class="muted">EXPLAIN shows how the optimizer plans this query. The composite index idx_defects_filter (project_id, status, priority, created_at) supports a LEFTMOST-PREFIX match: equality on project_id and status walks the first two columns of the index. created_at sits after priority, so ORDER BY created_at DESC usually needs a separate sort (filesort) — reorder the query or the index if that matters.
+
+Read the key/possible_keys columns, but do not promise a specific plan: the optimizer weighs table size, data distribution, statistics and the exact query shape (MariaDB version included) and may choose a full table scan instead when an index would touch most rows. Run EXPLAIN in your own database to see the real plan.</p>
+    <pre class="code" id="sq19">EXPLAIN SELECT defect_key, title
+FROM defects
+WHERE project_id = 1 AND status = &#039;In Progress&#039;
+ORDER BY created_at DESC</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq19">Copy SQL</button></p>
+          <h3>Result (1 row)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">id</th><th scope="col">select_type</th><th scope="col">table</th><th scope="col">type</th><th scope="col">possible_keys</th><th scope="col">key</th><th scope="col">key_len</th><th scope="col">ref</th><th scope="col">rows</th><th scope="col">Extra</th></tr></thead><tbody><tr><td>1</td><td>SIMPLE</td><td>defects</td><td>ref</td><td>idx_defects_filter,idx_defects_title_norm,idx_defects_project_reporter,idx_defects_project_assignee</td><td>idx_defects_filter</td><td>5</td><td>const,const</td><td>1</td><td>Using index condition; Using where; Using filesort</td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT index_name, GROUP_CONCAT(column_name ORDER BY seq_in_index) AS columns_in_index
+FROM information_schema.statistics
+WHERE table_schema = DATABASE() AND table_name = &#039;defects&#039;
+GROUP BY index_name ORDER BY index_name</pre>
+      <div class="tbl-wrap"><table><thead><tr><th scope="col">index_name</th><th scope="col">columns_in_index</th></tr></thead><tbody><tr><td>fk_defects_target_project</td><td>target_release_id,project_id</td></tr><tr><td>idx_defects_assignee</td><td>assignee_id,status</td></tr><tr><td>idx_defects_component</td><td>component_id,project_id</td></tr><tr><td>idx_defects_discovered</td><td>discovered_release_id,project_id</td></tr><tr><td>idx_defects_filter</td><td>project_id,status,priority,created_at</td></tr><tr><td>idx_defects_project_assignee</td><td>project_id,assignee_id</td></tr><tr><td>idx_defects_project_reporter</td><td>project_id,reporter_id</td></tr><tr><td>idx_defects_reporter</td><td>reporter_id</td></tr><tr><td>idx_defects_target</td><td>target_release_id,severity,status</td></tr><tr><td>idx_defects_title_norm</td><td>project_id,title_norm</td></tr><tr><td>PRIMARY</td><td>defect_id</td></tr><tr><td>uq_defects_key</td><td>defect_key</td></tr></tbody></table></div>      </div></details>
+<details class="q"><summary><span class="topic">Dashboard reconciliation</span> Dashboard totals straight from COUNT queries </summary>
+  <div class="body">
+    <p class="muted">The dashboard tiles must equal these direct counts (when signed in as a manager of all projects).</p>
+    <pre class="code" id="sq20">SELECT
+ (SELECT COUNT(*) FROM defects WHERE status NOT IN (&#039;Closed&#039;,&#039;Duplicate&#039;,&#039;Not Reproducible&#039;,&#039;Won&#039;&#039;t Fix&#039;)) AS open_defects,
+ (SELECT COUNT(*) FROM defects WHERE severity=&#039;Critical&#039; AND status NOT IN (&#039;Closed&#039;,&#039;Duplicate&#039;,&#039;Not Reproducible&#039;,&#039;Won&#039;&#039;t Fix&#039;)) AS critical_open,
+ (SELECT COUNT(*) FROM defects WHERE status=&#039;Ready for QA&#039;) AS ready_for_qa,
+ (SELECT COUNT(*) FROM test_runs WHERE result=&#039;Fail&#039;) AS failed_qa_runs,
+ (SELECT COUNT(*) FROM defects WHERE reopen_count &gt; 0) AS reopened,
+ (SELECT COUNT(*) FROM defects WHERE is_escaped = 1) AS `escaped`</pre>
+    <p><button class="btn ghost sm" type="button" data-copy="#sq20">Copy SQL</button></p>
+          <h3>Result (1 row)</h3><div class="tbl-wrap"><table><thead><tr><th scope="col">open_defects</th><th scope="col">critical_open</th><th scope="col">ready_for_qa</th><th scope="col">failed_qa_runs</th><th scope="col">reopened</th><th scope="col">escaped</th></tr></thead><tbody><tr><td>12</td><td>2</td><td>2</td><td>1</td><td>1</td><td>2</td></tr></tbody></table></div>      <h3>Verification query</h3><pre class="code">SELECT COUNT(*) FROM v_open_defects</pre>
+      <div class="tbl-wrap"><table><thead><tr><th scope="col">COUNT(*)</th></tr></thead><tbody><tr><td>12</td></tr></tbody></table></div>      </div></details>
+
+<h2 style="margin:22px 0 10px">DDL, DML, transactions &amp; authorization (copy-ready)</h2>
+<details class="q"><summary>Database &amp; table DDL</summary><div class="body"><pre class="code" id="st0">CREATE DATABASE IF NOT EXISTS bugtrail CHARACTER SET utf8mb4;
+USE bugtrail;
+-- see database/schema.sql for every CREATE TABLE with PK, FK, UNIQUE, NOT NULL, DEFAULT and CHECK</pre>
+  <button class="btn ghost sm" type="button" data-copy="#st0">Copy SQL</button></div></details>
+<details class="q"><summary>INSERT</summary><div class="body"><pre class="code" id="st1">INSERT INTO components (project_id, name) VALUES (1, &#039;Search&#039;);
+SELECT * FROM components WHERE project_id = 1 AND name = &#039;Search&#039;;   -- verify</pre>
+  <button class="btn ghost sm" type="button" data-copy="#st1">Copy SQL</button></div></details>
+<details class="q"><summary>UPDATE (with before / after check)</summary><div class="body"><pre class="code" id="st2">SELECT defect_key, priority FROM defects WHERE defect_key = &#039;BT-000004&#039;;
+UPDATE defects SET priority = &#039;High&#039; WHERE defect_key = &#039;BT-000004&#039;;
+SELECT defect_key, priority FROM defects WHERE defect_key = &#039;BT-000004&#039;;</pre>
+  <button class="btn ghost sm" type="button" data-copy="#st2">Copy SQL</button></div></details>
+<details class="q"><summary>DELETE (test fixtures only)</summary><div class="body"><pre class="code" id="st3">INSERT INTO components (project_id, name) VALUES (1, &#039;TEMP-FIXTURE&#039;);
+DELETE FROM components WHERE project_id = 1 AND name = &#039;TEMP-FIXTURE&#039;;
+-- Operational defects are never hard-deleted: they move to Duplicate / Not Reproducible / Won&#039;t Fix
+-- so history stays intact. defect_history rejects DELETE and UPDATE through triggers.</pre>
+  <button class="btn ghost sm" type="button" data-copy="#st3">Copy SQL</button></div></details>
+<details class="q"><summary>Transaction (InnoDB)</summary><div class="body"><pre class="code" id="st4">START TRANSACTION;
+INSERT INTO projects (project_key, name, created_by) VALUES (&#039;ZZ&#039;, &#039;Scratch&#039;, 2);
+SELECT COUNT(*) FROM projects WHERE project_key = &#039;ZZ&#039;;   -- 1 inside the transaction
+ROLLBACK;
+SELECT COUNT(*) FROM projects WHERE project_key = &#039;ZZ&#039;;   -- 0 after rollback
+-- DDL (CREATE/ALTER/DROP) causes an implicit commit in MySQL and cannot be rolled back.</pre>
+  <button class="btn ghost sm" type="button" data-copy="#st4">Copy SQL</button></div></details>
+<details class="q"><summary>Authorization (separate from app roles)</summary><div class="body"><pre class="code" id="st5">-- run as an administrator, see database/grants_demo.sql
+CREATE USER &#039;bt_report&#039;@&#039;localhost&#039; IDENTIFIED BY &#039;change-me&#039;;
+GRANT SELECT ON bugtrail.* TO &#039;bt_report&#039;@&#039;localhost&#039;;
+SHOW GRANTS FOR &#039;bt_report&#039;@&#039;localhost&#039;;
+REVOKE SELECT ON bugtrail.* FROM &#039;bt_report&#039;@&#039;localhost&#039;;</pre>
+  <button class="btn ghost sm" type="button" data-copy="#st5">Copy SQL</button></div></details>
+<div class="card" style="margin-top:16px"><h2>Application roles vs MySQL privileges <span class="topic">Authorization</span></h2>
+  <p>Two separate layers. <b>Application roles</b> (Reporter, Developer, QA Tester, Project Manager, Administrator) are enforced in PHP on every request. <b>MySQL privileges</b> control what the database account itself can do. This app currently connects as <code>root@localhost</code>.</p>
+  <pre class="code">GRANT ALL PRIVILEGES ON *.* TO `root`@`localhost` WITH GRANT OPTION
+GRANT PROXY ON &#039;&#039;@&#039;%&#039; TO &#039;root&#039;@&#039;localhost&#039; WITH GRANT OPTION
+</pre>  <p class="muted" style="margin-bottom:0">Run <code>database/grants_demo.sql</code> in phpMyAdmin as an administrator to create a least-privilege application account and a read-only reporting account.</p></div>
+<footer class="foot">BugTrail – local demo on XAMPP – demo data is labelled “(DEMO)”</footer></main></div><script src="assets/js/app.js"></script></body></html>

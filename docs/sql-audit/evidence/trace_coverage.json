@@ -1,0 +1,2106 @@
+{
+    "total_lines": 6117,
+    "unique_sql": 290,
+    "call_sites": 138,
+    "by_file": {
+        "admin.php": 402,
+        "defect.php": 2145,
+        "defect_new.php": 314,
+        "defects.php": 574,
+        "includes/layout.php": 585,
+        "includes/sqlrunner.php": 78,
+        "includes/workflow.php": 105,
+        "index.php": 140,
+        "login.php": 272,
+        "projects.php": 321,
+        "qa.php": 430,
+        "releases.php": 266,
+        "reports.php": 128,
+        "sql_library.php": 357
+    },
+    "sql": [
+        {
+            "count": 909,
+            "sources": [
+                "login.php:21",
+                "index.php:6",
+                "sql_library.php:7",
+                "admin.php:8",
+                "projects.php:7",
+                "qa.php:7"
+            ],
+            "sql": "SET SESSION sql_mode = CONCAT('STRICT_TRANS_TABLES,', @@SESSION.sql_mode)"
+        },
+        {
+            "count": 773,
+            "sources": [
+                "index.php:6",
+                "sql_library.php:7",
+                "admin.php:8",
+                "projects.php:7",
+                "qa.php:7",
+                "defect_new.php:7"
+            ],
+            "sql": "SELECT user_id, display_name, email, role FROM users WHERE user_id = ? AND is_active = 1"
+        },
+        {
+            "count": 498,
+            "sources": [
+                "index.php:7",
+                "includes/layout.php:80",
+                "projects.php:52",
+                "projects.php:35",
+                "defect.php:9",
+                "defects.php:7"
+            ],
+            "sql": "SELECT project_id FROM project_members WHERE user_id = ?"
+        },
+        {
+            "count": 169,
+            "sources": [
+                "includes/layout.php:82"
+            ],
+            "sql": "SELECT project_id, CONCAT(project_key, ' \u2013 ', name) AS label FROM projects WHERE project_id IN (?,?,?) ORDER BY name"
+        },
+        {
+            "count": 169,
+            "sources": [
+                "defect.php:161"
+            ],
+            "sql": "SELECT d.*, p.project_key, p.name AS project_name, c.name AS component, rep.display_name AS reporter, asg.display_name AS assignee, tr.version AS target_version, dr.version AS found_in_version FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id JOIN users rep ON rep.user_id = d.reporter_id LEFT JOIN users asg ON asg.user_id = d.assignee_id LEFT JOIN releases tr ON tr.release_id = d.target_release_id LEFT JOIN releases dr ON dr.release_id = d.discovered_release_id WHERE d.defect_id = ?"
+        },
+        {
+            "count": 169,
+            "sources": [
+                "defect.php:170"
+            ],
+            "sql": "SELECT h.*, a.display_name AS actor FROM defect_history h JOIN users a ON a.user_id = h.actor_id WHERE h.defect_id = ? ORDER BY h.created_at DESC, h.history_id DESC"
+        },
+        {
+            "count": 169,
+            "sources": [
+                "defect.php:172"
+            ],
+            "sql": "SELECT f.*, u.display_name AS developer FROM fix_attempts f JOIN users u ON u.user_id = f.developer_id WHERE f.defect_id = ? ORDER BY f.submitted_at DESC, f.fix_id DESC"
+        },
+        {
+            "count": 169,
+            "sources": [
+                "defect.php:174"
+            ],
+            "sql": "SELECT r.*, t.title AS case_title, u.display_name AS tester FROM test_runs r JOIN test_cases t ON t.test_case_id = r.test_case_id JOIN users u ON u.user_id = r.tester_id WHERE r.defect_id = ? ORDER BY r.executed_at DESC, r.test_run_id DESC"
+        },
+        {
+            "count": 169,
+            "sources": [
+                "defect.php:177"
+            ],
+            "sql": "SELECT c.*, u.display_name AS author, u.role FROM comments c JOIN users u ON u.user_id = c.author_id WHERE c.defect_id = ? ORDER BY c.created_at ASC, c.comment_id ASC"
+        },
+        {
+            "count": 136,
+            "sources": [
+                "login.php:21"
+            ],
+            "sql": "SELECT user_id, password_hash FROM users WHERE email = ? AND is_active = 1"
+        },
+        {
+            "count": 127,
+            "sources": [
+                "index.php:7",
+                "includes/layout.php:80",
+                "projects.php:52",
+                "defect.php:9",
+                "defects.php:7",
+                "reports.php:7"
+            ],
+            "sql": "SELECT project_id FROM projects"
+        },
+        {
+            "count": 102,
+            "sources": [
+                "defect_new.php:59",
+                "defect.php:84",
+                "defect.php:85",
+                "includes/workflow.php:108",
+                "defect.php:82",
+                "defect.php:127"
+            ],
+            "sql": "INSERT INTO defect_history (defect_id, actor_id, event_type, old_value, new_value, note) VALUES (?,?,?,?,?,?)"
+        },
+        {
+            "count": 90,
+            "sources": [
+                "includes/layout.php:82"
+            ],
+            "sql": "SELECT project_id, CONCAT(project_key, ' \u2013 ', name) AS label FROM projects WHERE project_id IN (?,?) ORDER BY name"
+        },
+        {
+            "count": 90,
+            "sources": [
+                "defect.php:27",
+                "qa.php:55"
+            ],
+            "sql": "SELECT * FROM defects WHERE defect_id = ? FOR UPDATE"
+        },
+        {
+            "count": 63,
+            "sources": [
+                "defect.php:9",
+                "defect.php:152"
+            ],
+            "sql": "SELECT d.* FROM defects d WHERE d.defect_id = ? AND d.project_id IN (?,?)"
+        },
+        {
+            "count": 60,
+            "sources": [
+                "includes/layout.php:82"
+            ],
+            "sql": "SELECT project_id, CONCAT(project_key, ' \u2013 ', name) AS label FROM projects WHERE project_id IN (?,?,?,?) ORDER BY name"
+        },
+        {
+            "count": 58,
+            "sources": [
+                "defects.php:72"
+            ],
+            "sql": "SELECT component_id, CONCAT(name) AS label FROM components WHERE project_id IN (?,?,?) ORDER BY name"
+        },
+        {
+            "count": 58,
+            "sources": [
+                "defects.php:76"
+            ],
+            "sql": "SELECT u.user_id, u.display_name FROM users u WHERE u.role = 'Developer' AND u.is_active = 1 AND u.user_id IN (SELECT m.user_id FROM project_members m WHERE m.project_id IN (?,?,?)) ORDER BY u.display_name"
+        },
+        {
+            "count": 54,
+            "sources": [
+                "defect.php:9",
+                "defect.php:152"
+            ],
+            "sql": "SELECT d.* FROM defects d WHERE d.defect_id = ? AND d.project_id IN (?,?,?)"
+        },
+        {
+            "count": 48,
+            "sources": [
+                "defect.php:9",
+                "defect.php:152"
+            ],
+            "sql": "SELECT d.* FROM defects d WHERE d.defect_id = ? AND d.project_id IN (?,?,?) AND (d.assignee_id = ? OR d.reporter_id = ?)"
+        },
+        {
+            "count": 43,
+            "sources": [
+                "admin.php:77",
+                "admin.php:80"
+            ],
+            "sql": "SELECT user_id, display_name, email, role, is_active, created_at FROM users ORDER BY user_id"
+        },
+        {
+            "count": 43,
+            "sources": [
+                "admin.php:79",
+                "admin.php:82"
+            ],
+            "sql": "SELECT project_id, CONCAT(project_key, ' \u00b7 ', name) AS l FROM projects ORDER BY project_key"
+        },
+        {
+            "count": 43,
+            "sources": [
+                "admin.php:82",
+                "admin.php:85"
+            ],
+            "sql": "SELECT m.project_id, m.user_id, u.display_name, p.project_key FROM project_members m JOIN users u ON u.user_id = m.user_id JOIN projects p ON p.project_id = m.project_id ORDER BY p.project_key, u.display_name"
+        },
+        {
+            "count": 43,
+            "sources": [
+                "admin.php:92",
+                "admin.php:95"
+            ],
+            "sql": "SELECT DISTINCT event_type FROM defect_history ORDER BY event_type"
+        },
+        {
+            "count": 39,
+            "sources": [
+                "defect.php:9",
+                "defect.php:152"
+            ],
+            "sql": "SELECT d.* FROM defects d WHERE d.defect_id = ? AND d.project_id IN (?,?,?,?)"
+        },
+        {
+            "count": 39,
+            "sources": [
+                "defect.php:9",
+                "defect.php:152"
+            ],
+            "sql": "SELECT d.* FROM defects d WHERE d.defect_id = ? AND d.project_id IN (?,?,?,?,?,?)"
+        },
+        {
+            "count": 38,
+            "sources": [
+                "admin.php:89",
+                "admin.php:92"
+            ],
+            "sql": "SELECT h.history_id, h.event_type, h.old_value, h.new_value, h.note, h.created_at, d.defect_id, d.defect_key, a.display_name AS actor FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id JOIN users a ON a.user_id = h.actor_id ORDER BY h.created_at DESC, h.history_id DESC LIMIT 60"
+        },
+        {
+            "count": 34,
+            "sources": [
+                "defect_new.php:71"
+            ],
+            "sql": "SELECT c.component_id, CONCAT(p.project_key, ' / ', c.name) AS label FROM components c JOIN projects p ON p.project_id = c.project_id WHERE c.project_id IN (?,?) ORDER BY p.project_key, c.name"
+        },
+        {
+            "count": 34,
+            "sources": [
+                "defect.php:9"
+            ],
+            "sql": "SELECT d.* FROM defects d WHERE d.defect_id = ? AND d.project_id IN (?,?) AND (d.assignee_id = ? OR d.reporter_id = ?)"
+        },
+        {
+            "count": 33,
+            "sources": [
+                "defect_new.php:71"
+            ],
+            "sql": "SELECT c.component_id, CONCAT(p.project_key, ' / ', c.name) AS label FROM components c JOIN projects p ON p.project_id = c.project_id WHERE c.project_id IN (?,?,?,?) ORDER BY p.project_key, c.name"
+        },
+        {
+            "count": 30,
+            "sources": [
+                "includes/workflow.php:99"
+            ],
+            "sql": "UPDATE defects SET status = ?, closed_at = NULL WHERE defect_id = ? AND status = ?"
+        },
+        {
+            "count": 30,
+            "sources": [
+                "includes/layout.php:82"
+            ],
+            "sql": "SELECT project_id, CONCAT(project_key, ' \u2013 ', name) AS label FROM projects WHERE project_id IN (?,?,?,?,?,?) ORDER BY name"
+        },
+        {
+            "count": 29,
+            "sources": [
+                "defect.php:319"
+            ],
+            "sql": "SELECT release_id, version FROM releases WHERE project_id = ? AND status = 'Released' ORDER BY released_at DESC"
+        },
+        {
+            "count": 29,
+            "sources": [
+                "releases.php:58",
+                "releases.php:61"
+            ],
+            "sql": "SELECT * FROM v_release_readiness WHERE project_id IN (?,?,?) ORDER BY project_key, FIELD(status,'In QA','Planned','Released','Cancelled'), target_date"
+        },
+        {
+            "count": 26,
+            "sources": [
+                "defect.php:269"
+            ],
+            "sql": "SELECT u.user_id, u.display_name FROM users u JOIN project_members m ON m.user_id = u.user_id WHERE m.project_id = ? AND u.role = 'Developer' AND u.is_active = 1 ORDER BY u.display_name"
+        },
+        {
+            "count": 26,
+            "sources": [
+                "defect.php:271"
+            ],
+            "sql": "SELECT component_id, name FROM components WHERE project_id = ? ORDER BY name"
+        },
+        {
+            "count": 26,
+            "sources": [
+                "defect.php:272"
+            ],
+            "sql": "SELECT release_id, CONCAT(version, ' (', status, ')') AS l FROM releases WHERE project_id = ? AND (status IN ('Planned','In QA') OR release_id = ?) ORDER BY version"
+        },
+        {
+            "count": 25,
+            "sources": [
+                "qa.php:124"
+            ],
+            "sql": "SELECT c.component_id, CONCAT(p.project_key, ' / ', c.name) AS l FROM components c JOIN projects p ON p.project_id = c.project_id WHERE c.project_id IN (?,?,?) ORDER BY p.project_key, c.name"
+        },
+        {
+            "count": 24,
+            "sources": [
+                "defects.php:72"
+            ],
+            "sql": "SELECT component_id, CONCAT(name) AS label FROM components WHERE project_id IN (?,?) ORDER BY name"
+        },
+        {
+            "count": 24,
+            "sources": [
+                "defects.php:76"
+            ],
+            "sql": "SELECT u.user_id, u.display_name FROM users u WHERE u.role = 'Developer' AND u.is_active = 1 AND u.user_id IN (SELECT m.user_id FROM project_members m WHERE m.project_id IN (?,?)) ORDER BY u.display_name"
+        },
+        {
+            "count": 23,
+            "sources": [
+                "projects.php:53",
+                "reports.php:32"
+            ],
+            "sql": "SELECT * FROM v_defect_summary_by_project WHERE project_id IN (?,?,?) ORDER BY project_key"
+        },
+        {
+            "count": 22,
+            "sources": [
+                "defects.php:55"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects d WHERE d.project_id IN (?,?,?)"
+        },
+        {
+            "count": 21,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects"
+        },
+        {
+            "count": 21,
+            "sources": [
+                "includes/workflow.php:127"
+            ],
+            "sql": "SELECT defect_id, defect_key, title, status FROM defects WHERE project_id = ? AND title_norm = ? AND defects.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') LIMIT 5"
+        },
+        {
+            "count": 21,
+            "sources": [
+                "defect.php:99",
+                "defect.php:102"
+            ],
+            "sql": "SELECT * FROM defects WHERE defect_id = ?"
+        },
+        {
+            "count": 21,
+            "sources": [
+                "releases.php:58",
+                "releases.php:61"
+            ],
+            "sql": "SELECT * FROM v_release_readiness WHERE project_id IN (?,?,?,?,?,?) ORDER BY project_key, FIELD(status,'In QA','Planned','Released','Cancelled'), target_date"
+        },
+        {
+            "count": 20,
+            "sources": [
+                "releases.php:111"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.severity, d.status, a.display_name AS assignee FROM defects d LEFT JOIN users a ON a.user_id = d.assignee_id WHERE d.target_release_id = ? AND d.severity IN ('High','Critical') AND d.status NOT IN ('Verified','Closed','Duplicate','Not Reproducible','Won''t Fix') AND d.project_id IN (?,?,?) ORDER BY d.severity DESC, d.defect_id"
+        },
+        {
+            "count": 20,
+            "sources": [
+                "releases.php:116"
+            ],
+            "sql": "SELECT tr.test_run_id, tr.build_reference, tr.actual_result, tr.executed_at, d.defect_id, d.defect_key, d.title, d.status FROM test_runs tr JOIN defects d ON d.defect_id = tr.defect_id WHERE d.target_release_id = ? AND tr.result = 'Fail' AND d.project_id IN (?,?,?) ORDER BY tr.executed_at DESC"
+        },
+        {
+            "count": 20,
+            "sources": [
+                "releases.php:119"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.severity, d.status FROM defects d WHERE d.discovered_release_id = ? AND d.is_escaped = 1 AND d.project_id IN (?,?,?) ORDER BY d.defect_id"
+        },
+        {
+            "count": 19,
+            "sources": [
+                "qa.php:117"
+            ],
+            "sql": "SELECT tc.*, p.project_key, c.name AS component, u.display_name AS author, (SELECT COUNT(*) FROM test_runs r WHERE r.test_case_id = tc.test_case_id) AS runs, (SELECT r.result FROM test_runs r WHERE r.test_case_id = tc.test_case_id ORDER BY r.executed_at DESC, r.test_run_id DESC LIMIT 1) AS last_result FROM test_cases tc JOIN projects p ON p.project_id = tc.project_id LEFT JOIN components c ON c.component_id = tc.component_id JOIN users u ON u.user_id = tc.created_by WHERE tc.project_id IN (?,?,?) ORDER BY tc.test_case_id DESC"
+        },
+        {
+            "count": 18,
+            "sources": [
+                "projects.php:53"
+            ],
+            "sql": "SELECT * FROM v_defect_summary_by_project WHERE project_id IN (?,?,?,?) ORDER BY project_key"
+        },
+        {
+            "count": 18,
+            "sources": [
+                "projects.php:55"
+            ],
+            "sql": "SELECT project_id, name FROM components WHERE project_id IN (?,?,?,?) ORDER BY name"
+        },
+        {
+            "count": 18,
+            "sources": [
+                "projects.php:57"
+            ],
+            "sql": "SELECT m.project_id, u.display_name, u.role FROM project_members m JOIN users u ON u.user_id = m.user_id WHERE m.project_id IN (?,?,?,?) ORDER BY u.display_name"
+        },
+        {
+            "count": 18,
+            "sources": [
+                "defect_new.php:49"
+            ],
+            "sql": "INSERT INTO defects (defect_key, project_id, component_id, reporter_id, title, title_norm, description, reproduction_steps, expected_result, actual_result, environment, severity, priority, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'New')"
+        },
+        {
+            "count": 18,
+            "sources": [
+                "defect_new.php:58"
+            ],
+            "sql": "UPDATE defects SET defect_key = ? WHERE defect_id = ?"
+        },
+        {
+            "count": 18,
+            "sources": [
+                "qa.php:158"
+            ],
+            "sql": "SELECT tc.test_case_id, CONCAT('TC-', tc.test_case_id, ' \u00b7 ', p.project_key, ' \u00b7 ', tc.title) AS l FROM test_cases tc JOIN projects p ON p.project_id = tc.project_id WHERE tc.is_active = 1 AND tc.project_id IN (?,?,?) ORDER BY tc.test_case_id"
+        },
+        {
+            "count": 18,
+            "sources": [
+                "qa.php:161"
+            ],
+            "sql": "SELECT d.defect_id, CONCAT(d.defect_key, ' [', d.status, '] ', d.title) AS l FROM defects d WHERE d.project_id IN (?,?,?) AND d.status IN ('In Progress','Ready for QA','Verified','Closed','Reopened') ORDER BY (d.status = 'Ready for QA') DESC, d.defect_id DESC"
+        },
+        {
+            "count": 15,
+            "sources": [
+                "projects.php:24"
+            ],
+            "sql": "SELECT COUNT(*) FROM projects WHERE project_key = ?"
+        },
+        {
+            "count": 15,
+            "sources": [
+                "defect.php:96"
+            ],
+            "sql": "UPDATE defects SET severity=?, priority=?, assignee_id=?, component_id=?, target_release_id=? WHERE defect_id=?"
+        },
+        {
+            "count": 15,
+            "sources": [
+                "qa.php:49"
+            ],
+            "sql": "SELECT * FROM test_cases WHERE test_case_id = ? AND is_active = 1"
+        },
+        {
+            "count": 15,
+            "sources": [
+                "qa.php:57"
+            ],
+            "sql": "SELECT fix_id FROM fix_attempts WHERE defect_id = ? ORDER BY (status = 'Submitted') DESC, submitted_at DESC, fix_id DESC LIMIT 1"
+        },
+        {
+            "count": 15,
+            "sources": [
+                "qa.php:60"
+            ],
+            "sql": "INSERT INTO test_runs (test_case_id, defect_id, fix_id, tester_id, result, actual_result, build_reference) VALUES (?,?,?,?,?,?,?)"
+        },
+        {
+            "count": 13,
+            "sources": [
+                "projects.php:55"
+            ],
+            "sql": "SELECT project_id, name FROM components WHERE project_id IN (?,?,?) ORDER BY name"
+        },
+        {
+            "count": 13,
+            "sources": [
+                "projects.php:57"
+            ],
+            "sql": "SELECT m.project_id, u.display_name, u.role FROM project_members m JOIN users u ON u.user_id = m.user_id WHERE m.project_id IN (?,?,?) ORDER BY u.display_name"
+        },
+        {
+            "count": 12,
+            "sources": [
+                "projects.php:26"
+            ],
+            "sql": "INSERT INTO projects (project_key, name, description, created_by) VALUES (?,?,?,?)"
+        },
+        {
+            "count": 12,
+            "sources": [
+                "projects.php:28"
+            ],
+            "sql": "INSERT INTO project_members (project_id, user_id, project_role) VALUES (?,?,'Owner')"
+        },
+        {
+            "count": 12,
+            "sources": [
+                "defects.php:55"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects d WHERE d.project_id IN (?,?) AND (d.title LIKE ? OR d.defect_key LIKE ? OR d.description LIKE ?)"
+        },
+        {
+            "count": 12,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?) AND (d.title LIKE ? OR d.defect_key LIKE ? OR d.description LIKE ?) ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 10,
+            "sources": [
+                "defects.php:55"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects d WHERE d.project_id IN (?,?)"
+        },
+        {
+            "count": 10,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?) ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 10,
+            "sources": [
+                "reports.php:33"
+            ],
+            "sql": "SELECT * FROM v_qa_failure_summary WHERE project_id IN (?,?,?) AND (failed_runs > 0 OR blocked_runs > 0) ORDER BY failed_runs DESC, defect_key"
+        },
+        {
+            "count": 10,
+            "sources": [
+                "qa.php:124"
+            ],
+            "sql": "SELECT c.component_id, CONCAT(p.project_key, ' / ', c.name) AS l FROM components c JOIN projects p ON p.project_id = c.project_id WHERE c.project_id IN (?,?) ORDER BY p.project_key, c.name"
+        },
+        {
+            "count": 9,
+            "sources": [
+                "defect_new.php:34",
+                "defect.php:73"
+            ],
+            "sql": "SELECT COUNT(*) FROM components WHERE component_id = ? AND project_id = ?"
+        },
+        {
+            "count": 9,
+            "sources": [
+                "releases.php:35",
+                "releases.php:38"
+            ],
+            "sql": "SELECT * FROM releases WHERE release_id = ?"
+        },
+        {
+            "count": 8,
+            "sources": [
+                "index.php:11"
+            ],
+            "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')), 0) AS open_n, COALESCE(SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') AND d.severity = 'Critical'), 0) AS critical_open, COALESCE(SUM(d.status = 'Ready for QA'), 0) AS ready_qa, COALESCE(SUM(d.reopen_count > 0), 0) AS reopened, COALESCE(SUM(d.is_escaped), 0) AS `escaped`, COALESCE(SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') AND d.assignee_id IS NULL), 0) AS unassigned FROM defects d WHERE d.project_id IN (?,?,?)"
+        },
+        {
+            "count": 8,
+            "sources": [
+                "index.php:19"
+            ],
+            "sql": "SELECT COUNT(*) FROM test_runs tr JOIN defects d ON d.defect_id = tr.defect_id WHERE tr.result = 'Fail' AND d.project_id IN (?,?,?)"
+        },
+        {
+            "count": 8,
+            "sources": [
+                "index.php:23"
+            ],
+            "sql": "SELECT d.status, COUNT(*) AS n FROM defects d WHERE d.project_id IN (?,?,?) GROUP BY d.status"
+        },
+        {
+            "count": 8,
+            "sources": [
+                "index.php:27"
+            ],
+            "sql": "SELECT d.severity, COUNT(*) AS n FROM defects d WHERE d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') AND d.project_id IN (?,?,?) GROUP BY d.severity"
+        },
+        {
+            "count": 8,
+            "sources": [
+                "index.php:36"
+            ],
+            "sql": "SELECT DATE(d.created_at) AS day, COUNT(*) AS n FROM defects d WHERE d.created_at >= DATE_SUB(CURDATE(), INTERVAL 13 DAY) AND d.project_id IN (?,?,?) GROUP BY DATE(d.created_at)"
+        },
+        {
+            "count": 8,
+            "sources": [
+                "index.php:40"
+            ],
+            "sql": "SELECT DATE(d.closed_at) AS day, COUNT(*) AS n FROM defects d WHERE d.closed_at >= DATE_SUB(CURDATE(), INTERVAL 13 DAY) AND d.project_id IN (?,?,?) GROUP BY DATE(d.closed_at)"
+        },
+        {
+            "count": 8,
+            "sources": [
+                "index.php:46"
+            ],
+            "sql": "SELECT h.history_id, h.event_type, h.old_value, h.new_value, h.note, h.created_at, d.defect_id, d.defect_key, d.title, a.display_name AS actor FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id JOIN users a ON a.user_id = h.actor_id WHERE d.project_id IN (?,?,?) ORDER BY h.created_at DESC, h.history_id DESC LIMIT 8"
+        },
+        {
+            "count": 8,
+            "sources": [
+                "admin.php:35"
+            ],
+            "sql": "UPDATE users SET is_active = 1 - is_active WHERE user_id = ?"
+        },
+        {
+            "count": 8,
+            "sources": [
+                "defects.php:55"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects d WHERE d.project_id IN (?,?,?) AND (d.title LIKE ? OR d.defect_key LIKE ? OR d.description LIKE ?)"
+        },
+        {
+            "count": 8,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) AND (d.title LIKE ? OR d.defect_key LIKE ? OR d.description LIKE ?) ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT defect_key, title, status, severity, priority FROM defects WHERE status IN ('New', 'Triaged', 'In Progress') ORDER BY priority DESC, created_at ASC"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects WHERE status = 'New' OR status = 'Triaged' OR status = 'In Progress'"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT d.defect_key, d.title, p.name AS project_name, reporter.display_name AS reporter, assignee.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id JOIN users reporter ON reporter.user_id = d.reporter_id LEFT JOIN users assignee ON assignee.user_id = d.assignee_id ORDER BY d.defect_id"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT status, COUNT(*) AS defect_count FROM defects GROUP BY status ORDER BY defect_count DESC, status"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT c.name, COUNT(d.defect_id) AS defect_count FROM components c JOIN defects d ON d.component_id = c.component_id GROUP BY c.component_id, c.name HAVING COUNT(d.defect_id) >= 5"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT COUNT(*) FROM (SELECT component_id FROM defects WHERE component_id IS NOT NULL GROUP BY component_id HAVING COUNT(*) >= 5) t"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT p.project_key, COUNT(*) AS closed_defects, ROUND(AVG(TIMESTAMPDIFF(HOUR, d.created_at, d.closed_at)) / 24, 1) AS avg_days_to_close FROM defects d JOIN projects p ON p.project_id = d.project_id WHERE d.status = 'Closed' GROUP BY p.project_id, p.project_key"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects WHERE status = 'Closed'"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT defect_key, title, status, created_at FROM defects WHERE closed_at IS NULL AND TIMESTAMPDIFF(DAY, created_at, NOW()) > ( SELECT AVG(TIMESTAMPDIFF(DAY, created_at, NOW())) FROM defects WHERE closed_at IS NULL) ORDER BY created_at"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT ROUND(AVG(TIMESTAMPDIFF(DAY, created_at, NOW())), 2) AS average_open_age_days FROM defects WHERE closed_at IS NULL"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT p.project_id, p.project_key, p.name FROM projects p WHERE NOT EXISTS ( SELECT 1 FROM defects d WHERE d.project_id = p.project_id )"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT COUNT(*) FROM projects p LEFT JOIN defects d ON d.project_id = p.project_id WHERE d.defect_id IS NULL"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT r.release_id, r.version, r.status FROM releases r WHERE r.release_id IN ( SELECT d.target_release_id FROM defects d WHERE d.severity = 'Critical' AND d.target_release_id IS NOT NULL AND d.status NOT IN ('Verified','Closed','Duplicate','Not Reproducible','Won''t Fix'))"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT COUNT(DISTINCT target_release_id) FROM defects WHERE severity = 'Critical' AND target_release_id IS NOT NULL AND status NOT IN ('Verified','Closed','Duplicate','Not Reproducible','Won''t Fix')"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT * FROM v_open_defects ORDER BY priority DESC, created_at ASC"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects WHERE status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT release_id, project_key, version, status, targeted_defects, unresolved_high_critical, failed_qa_runs, escaped_defects FROM v_release_readiness ORDER BY project_key, version"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT COUNT(*) FROM releases"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT * FROM v_defect_summary_by_project ORDER BY project_key"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT d.defect_key, d.title, COUNT(tr.test_run_id) AS failed_runs FROM defects d JOIN test_runs tr ON tr.defect_id = d.defect_id WHERE tr.result = 'Fail' GROUP BY d.defect_id, d.defect_key, d.title ORDER BY failed_runs DESC"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT COUNT(*) FROM test_runs WHERE result = 'Fail' AND defect_id IS NOT NULL"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT r.version, d.defect_key, d.title, d.severity, d.status FROM releases r JOIN defects d ON d.target_release_id = r.release_id WHERE r.status IN ('Planned', 'In QA') AND d.severity IN ('High', 'Critical') AND d.status NOT IN ('Verified','Closed','Duplicate','Not Reproducible','Won''t Fix') ORDER BY r.version, d.severity DESC"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT COALESCE(SUM(unresolved_high_critical), 0) FROM v_release_readiness WHERE status IN ('Planned', 'In QA')"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT defect_key, title, status FROM defects WHERE title LIKE '%login%' OR title LIKE '%logout%' ORDER BY defect_key"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects WHERE LOWER(title) REGEXP 'login|logout'"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT defect_key, title, created_at FROM defects WHERE created_at BETWEEN DATE_SUB(NOW(), INTERVAL 14 DAY) AND NOW() ORDER BY created_at DESC"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects WHERE created_at >= DATE_SUB(NOW(), INTERVAL 14 DAY) AND created_at <= NOW()"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT defect_key, title, status, assignee_id IS NULL AS unassigned, target_release_id IS NULL AS no_release FROM defects WHERE (assignee_id IS NULL OR target_release_id IS NULL) AND status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') ORDER BY defect_key"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects WHERE NOT (assignee_id IS NOT NULL AND target_release_id IS NOT NULL) AND status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT tr.test_run_id, tc.title, tr.result, tr.build_reference, tr.executed_at FROM test_runs tr JOIN test_cases tc ON tc.test_case_id = tr.test_case_id ORDER BY tr.executed_at DESC LIMIT 5"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT LEAST(5, COUNT(*)) FROM test_runs"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT defect_key, title, status, 'open' AS queue FROM defects WHERE status IN ('New','Triaged','Assigned','In Progress','Ready for QA') UNION SELECT defect_key, title, status, 'reopened' FROM defects WHERE status = 'Reopened' ORDER BY defect_key"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects WHERE status IN ('New','Triaged','Assigned','In Progress','Ready for QA','Reopened')"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT h.created_at, h.event_type, h.old_value, h.new_value, a.display_name AS actor, h.note FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id JOIN users a ON a.user_id = h.actor_id WHERE d.defect_key = 'BT-000002' ORDER BY h.created_at, h.history_id"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT COUNT(*) FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id WHERE d.defect_key = 'BT-000002'"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "EXPLAIN SELECT defect_key, title FROM defects WHERE project_id = 1 AND status = 'In Progress' ORDER BY created_at DESC"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT index_name, GROUP_CONCAT(column_name ORDER BY seq_in_index) AS columns_in_index FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'defects' GROUP BY index_name ORDER BY index_name"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT (SELECT COUNT(*) FROM defects WHERE status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')) AS open_defects, (SELECT COUNT(*) FROM defects WHERE severity='Critical' AND status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')) AS critical_open, (SELECT COUNT(*) FROM defects WHERE status='Ready for QA') AS ready_for_qa, (SELECT COUNT(*) FROM test_runs WHERE result='Fail') AS failed_qa_runs, (SELECT COUNT(*) FROM defects WHERE reopen_count > 0) AS reopened, (SELECT COUNT(*) FROM defects WHERE is_escaped = 1) AS `escaped`"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:20"
+            ],
+            "sql": "SELECT COUNT(*) FROM v_open_defects"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:134"
+            ],
+            "sql": "SELECT CURRENT_USER()"
+        },
+        {
+            "count": 7,
+            "sources": [
+                "sql_library.php:135"
+            ],
+            "sql": "SHOW GRANTS FOR CURRENT_USER()"
+        },
+        {
+            "count": 6,
+            "sources": [
+                "projects.php:37"
+            ],
+            "sql": "SELECT COUNT(*) FROM components WHERE project_id = ? AND name = ?"
+        },
+        {
+            "count": 6,
+            "sources": [
+                "admin.php:41",
+                "admin.php:43"
+            ],
+            "sql": "SELECT COUNT(*) FROM users WHERE user_id = ?"
+        },
+        {
+            "count": 6,
+            "sources": [
+                "admin.php:41",
+                "admin.php:43"
+            ],
+            "sql": "SELECT COUNT(*) FROM projects WHERE project_id = ?"
+        },
+        {
+            "count": 6,
+            "sources": [
+                "admin.php:44",
+                "admin.php:46"
+            ],
+            "sql": "SELECT COUNT(*) FROM project_members WHERE project_id = ? AND user_id = ?"
+        },
+        {
+            "count": 6,
+            "sources": [
+                "admin.php:45",
+                "admin.php:47"
+            ],
+            "sql": "INSERT INTO project_members (project_id, user_id, project_role) VALUES (?,?,'Member')"
+        },
+        {
+            "count": 6,
+            "sources": [
+                "defect.php:69"
+            ],
+            "sql": "SELECT COUNT(*) FROM users u JOIN project_members m ON m.user_id = u.user_id WHERE u.user_id = ? AND u.role = 'Developer' AND u.is_active = 1 AND m.project_id = ?"
+        },
+        {
+            "count": 6,
+            "sources": [
+                "defect.php:80"
+            ],
+            "sql": "SELECT display_name FROM users WHERE user_id = ?"
+        },
+        {
+            "count": 6,
+            "sources": [
+                "defect.php:125"
+            ],
+            "sql": "INSERT INTO fix_attempts (defect_id, developer_id, summary, version_reference, status) VALUES (?,?,?,?,'Submitted')"
+        },
+        {
+            "count": 6,
+            "sources": [
+                "qa.php:34"
+            ],
+            "sql": "INSERT INTO test_cases (project_id, component_id, title, preconditions, steps, expected_result, created_by) VALUES (?,?,?,?,?,?,?)"
+        },
+        {
+            "count": 6,
+            "sources": [
+                "qa.php:78"
+            ],
+            "sql": "UPDATE fix_attempts SET status = 'Failed' WHERE fix_id = ?"
+        },
+        {
+            "count": 6,
+            "sources": [
+                "includes/workflow.php:99"
+            ],
+            "sql": "UPDATE defects SET status = ?, closed_at = NOW() WHERE defect_id = ? AND status = ?"
+        },
+        {
+            "count": 6,
+            "sources": [
+                "releases.php:40",
+                "releases.php:43"
+            ],
+            "sql": "SELECT unresolved_high_critical FROM v_release_readiness WHERE release_id = ?"
+        },
+        {
+            "count": 6,
+            "sources": [
+                "defect.php:76"
+            ],
+            "sql": "SELECT COUNT(*) FROM releases WHERE release_id = ? AND project_id = ? AND (status IN ('Planned','In QA') OR release_id = ?)"
+        },
+        {
+            "count": 6,
+            "sources": [
+                "includes/workflow.php:99"
+            ],
+            "sql": "UPDATE defects SET status = ?, closed_at = NULL, reopen_count = reopen_count + 1 WHERE defect_id = ? AND status = ?"
+        },
+        {
+            "count": 6,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 6,
+            "sources": [
+                "qa.php:117"
+            ],
+            "sql": "SELECT tc.*, p.project_key, c.name AS component, u.display_name AS author, (SELECT COUNT(*) FROM test_runs r WHERE r.test_case_id = tc.test_case_id) AS runs, (SELECT r.result FROM test_runs r WHERE r.test_case_id = tc.test_case_id ORDER BY r.executed_at DESC, r.test_run_id DESC LIMIT 1) AS last_result FROM test_cases tc JOIN projects p ON p.project_id = tc.project_id LEFT JOIN components c ON c.component_id = tc.component_id JOIN users u ON u.user_id = tc.created_by WHERE tc.project_id IN (?,?,?) AND tc.project_id = ? ORDER BY tc.test_case_id DESC"
+        },
+        {
+            "count": 6,
+            "sources": [
+                "qa.php:117"
+            ],
+            "sql": "SELECT tc.*, p.project_key, c.name AS component, u.display_name AS author, (SELECT COUNT(*) FROM test_runs r WHERE r.test_case_id = tc.test_case_id) AS runs, (SELECT r.result FROM test_runs r WHERE r.test_case_id = tc.test_case_id ORDER BY r.executed_at DESC, r.test_run_id DESC LIMIT 1) AS last_result FROM test_cases tc JOIN projects p ON p.project_id = tc.project_id LEFT JOIN components c ON c.component_id = tc.component_id JOIN users u ON u.user_id = tc.created_by WHERE tc.project_id IN (?,?) AND tc.project_id = ? ORDER BY tc.test_case_id DESC"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "releases.php:28",
+                "releases.php:31"
+            ],
+            "sql": "SELECT COUNT(*) FROM releases WHERE project_id = ? AND version = ?"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "releases.php:29",
+                "releases.php:32"
+            ],
+            "sql": "INSERT INTO releases (project_id, version, target_date, status) VALUES (?,?,?,?)"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "reports.php:16"
+            ],
+            "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(d.is_escaped), 0) AS `escaped`, COALESCE(SUM(d.reopen_count > 0), 0) AS reopened, AVG(CASE WHEN d.status = 'Closed' THEN TIMESTAMPDIFF(HOUR, d.created_at, d.closed_at) END) / 24 AS avg_days FROM defects d WHERE d.project_id IN (?,?,?)"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "reports.php:21"
+            ],
+            "sql": "SELECT COUNT(DISTINCT h.defect_id) FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id WHERE h.event_type = 'status_change' AND h.new_value = 'Closed' AND d.project_id IN (?,?,?)"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "reports.php:26"
+            ],
+            "sql": "SELECT d.status, COUNT(*) AS n FROM defects d WHERE d.project_id IN (?,?,?) GROUP BY d.status ORDER BY n DESC"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "reports.php:27"
+            ],
+            "sql": "SELECT d.severity, COUNT(*) AS n, SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')) AS open_n FROM defects d WHERE d.project_id IN (?,?,?) GROUP BY d.severity ORDER BY d.severity DESC"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "reports.php:28"
+            ],
+            "sql": "SELECT p.project_key, COALESCE(c.name, '(no component)') AS component, COUNT(*) AS n, SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')) AS open_n FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id WHERE d.project_id IN (?,?,?) GROUP BY p.project_key, c.component_id, c.name ORDER BY n DESC, p.project_key"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "defects.php:55"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects d WHERE d.project_id IN (?,?,?) AND d.status = ?"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) AND d.status = ? ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "reports.php:16"
+            ],
+            "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(d.is_escaped), 0) AS `escaped`, COALESCE(SUM(d.reopen_count > 0), 0) AS reopened, AVG(CASE WHEN d.status = 'Closed' THEN TIMESTAMPDIFF(HOUR, d.created_at, d.closed_at) END) / 24 AS avg_days FROM defects d WHERE d.project_id IN (?,?,?) AND d.created_at >= ? AND d.created_at < DATE_ADD(?, INTERVAL 1 DAY)"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "reports.php:21"
+            ],
+            "sql": "SELECT COUNT(DISTINCT h.defect_id) FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id WHERE h.event_type = 'status_change' AND h.new_value = 'Closed' AND d.project_id IN (?,?,?) AND d.created_at >= ? AND d.created_at < DATE_ADD(?, INTERVAL 1 DAY)"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "reports.php:26"
+            ],
+            "sql": "SELECT d.status, COUNT(*) AS n FROM defects d WHERE d.project_id IN (?,?,?) AND d.created_at >= ? AND d.created_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY d.status ORDER BY n DESC"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "reports.php:27"
+            ],
+            "sql": "SELECT d.severity, COUNT(*) AS n, SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')) AS open_n FROM defects d WHERE d.project_id IN (?,?,?) AND d.created_at >= ? AND d.created_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY d.severity ORDER BY d.severity DESC"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "reports.php:28"
+            ],
+            "sql": "SELECT p.project_key, COALESCE(c.name, '(no component)') AS component, COUNT(*) AS n, SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')) AS open_n FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id WHERE d.project_id IN (?,?,?) AND d.created_at >= ? AND d.created_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY p.project_key, c.component_id, c.name ORDER BY n DESC, p.project_key"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "releases.php:61"
+            ],
+            "sql": "SELECT * FROM v_release_readiness WHERE project_id IN (?,?) ORDER BY project_key, FIELD(status,'In QA','Planned','Released','Cancelled'), target_date"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "index.php:11"
+            ],
+            "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')), 0) AS open_n, COALESCE(SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') AND d.severity = 'Critical'), 0) AS critical_open, COALESCE(SUM(d.status = 'Ready for QA'), 0) AS ready_qa, COALESCE(SUM(d.reopen_count > 0), 0) AS reopened, COALESCE(SUM(d.is_escaped), 0) AS `escaped`, COALESCE(SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') AND d.assignee_id IS NULL), 0) AS unassigned FROM defects d WHERE d.project_id IN (?,?)"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "index.php:19"
+            ],
+            "sql": "SELECT COUNT(*) FROM test_runs tr JOIN defects d ON d.defect_id = tr.defect_id WHERE tr.result = 'Fail' AND d.project_id IN (?,?)"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "index.php:23"
+            ],
+            "sql": "SELECT d.status, COUNT(*) AS n FROM defects d WHERE d.project_id IN (?,?) GROUP BY d.status"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "index.php:27"
+            ],
+            "sql": "SELECT d.severity, COUNT(*) AS n FROM defects d WHERE d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') AND d.project_id IN (?,?) GROUP BY d.severity"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "index.php:36"
+            ],
+            "sql": "SELECT DATE(d.created_at) AS day, COUNT(*) AS n FROM defects d WHERE d.created_at >= DATE_SUB(CURDATE(), INTERVAL 13 DAY) AND d.project_id IN (?,?) GROUP BY DATE(d.created_at)"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "index.php:40"
+            ],
+            "sql": "SELECT DATE(d.closed_at) AS day, COUNT(*) AS n FROM defects d WHERE d.closed_at >= DATE_SUB(CURDATE(), INTERVAL 13 DAY) AND d.project_id IN (?,?) GROUP BY DATE(d.closed_at)"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "index.php:46"
+            ],
+            "sql": "SELECT h.history_id, h.event_type, h.old_value, h.new_value, h.note, h.created_at, d.defect_id, d.defect_key, d.title, a.display_name AS actor FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id JOIN users a ON a.user_id = h.actor_id WHERE d.project_id IN (?,?) ORDER BY h.created_at DESC, h.history_id DESC LIMIT 8"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "qa.php:117"
+            ],
+            "sql": "SELECT tc.*, p.project_key, c.name AS component, u.display_name AS author, (SELECT COUNT(*) FROM test_runs r WHERE r.test_case_id = tc.test_case_id) AS runs, (SELECT r.result FROM test_runs r WHERE r.test_case_id = tc.test_case_id ORDER BY r.executed_at DESC, r.test_run_id DESC LIMIT 1) AS last_result FROM test_cases tc JOIN projects p ON p.project_id = tc.project_id LEFT JOIN components c ON c.component_id = tc.component_id JOIN users u ON u.user_id = tc.created_by WHERE tc.project_id IN (?,?) ORDER BY tc.test_case_id DESC"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "qa.php:188"
+            ],
+            "sql": "SELECT COALESCE(SUM(r.result='Pass'),0) AS p, COALESCE(SUM(r.result='Fail'),0) AS f, COALESCE(SUM(r.result='Blocked'),0) AS b FROM test_runs r JOIN test_cases tc ON tc.test_case_id = r.test_case_id WHERE tc.project_id IN (?,?)"
+        },
+        {
+            "count": 4,
+            "sources": [
+                "qa.php:190"
+            ],
+            "sql": "SELECT * FROM v_qa_failure_summary WHERE project_id IN (?,?) AND failed_runs > 0 ORDER BY failed_runs DESC, last_failure_at DESC"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "projects.php:38"
+            ],
+            "sql": "INSERT INTO components (project_id, name) VALUES (?,?)"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "defect.php:37"
+            ],
+            "sql": "INSERT INTO comments (defect_id, author_id, body) VALUES (?,?,?)"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "qa.php:70"
+            ],
+            "sql": "UPDATE fix_attempts SET status = 'Passed' WHERE fix_id = ?"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "qa.php:117"
+            ],
+            "sql": "SELECT tc.*, p.project_key, c.name AS component, u.display_name AS author, (SELECT COUNT(*) FROM test_runs r WHERE r.test_case_id = tc.test_case_id) AS runs, (SELECT r.result FROM test_runs r WHERE r.test_case_id = tc.test_case_id ORDER BY r.executed_at DESC, r.test_run_id DESC LIMIT 1) AS last_result FROM test_cases tc JOIN projects p ON p.project_id = tc.project_id LEFT JOIN components c ON c.component_id = tc.component_id JOIN users u ON u.user_id = tc.created_by WHERE tc.project_id IN (?,?,?,?) ORDER BY tc.test_case_id DESC"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "qa.php:124"
+            ],
+            "sql": "SELECT c.component_id, CONCAT(p.project_key, ' / ', c.name) AS l FROM components c JOIN projects p ON p.project_id = c.project_id WHERE c.project_id IN (?,?,?,?) ORDER BY p.project_key, c.name"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "defects.php:55"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects d WHERE d.project_id IN (?,?,?) AND (d.assignee_id = ? OR d.reporter_id = ?)"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) AND (d.assignee_id = ? OR d.reporter_id = ?) ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "defect.php:55"
+            ],
+            "sql": "UPDATE defects SET title=?, title_norm=?, description=?, reproduction_steps=?, expected_result=?, actual_result=?, environment=? WHERE defect_id=?"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "projects.php:53"
+            ],
+            "sql": "SELECT * FROM v_defect_summary_by_project WHERE project_id IN (?,?,?,?,?) ORDER BY project_key"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "projects.php:55"
+            ],
+            "sql": "SELECT project_id, name FROM components WHERE project_id IN (?,?,?,?,?) ORDER BY name"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "projects.php:57"
+            ],
+            "sql": "SELECT m.project_id, u.display_name, u.role FROM project_members m JOIN users u ON u.user_id = m.user_id WHERE m.project_id IN (?,?,?,?,?) ORDER BY u.display_name"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/layout.php:82"
+            ],
+            "sql": "SELECT project_id, CONCAT(project_key, ' \u2013 ', name) AS label FROM projects WHERE project_id IN (?,?,?,?,?) ORDER BY name"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "projects.php:53"
+            ],
+            "sql": "SELECT * FROM v_defect_summary_by_project WHERE project_id IN (?,?,?,?,?,?) ORDER BY project_key"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "projects.php:55"
+            ],
+            "sql": "SELECT project_id, name FROM components WHERE project_id IN (?,?,?,?,?,?) ORDER BY name"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "projects.php:57"
+            ],
+            "sql": "SELECT m.project_id, u.display_name, u.role FROM project_members m JOIN users u ON u.user_id = m.user_id WHERE m.project_id IN (?,?,?,?,?,?) ORDER BY u.display_name"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "admin.php:52",
+                "admin.php:54"
+            ],
+            "sql": "DELETE FROM project_members WHERE project_id = ? AND user_id = ?"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "releases.php:44",
+                "releases.php:47"
+            ],
+            "sql": "UPDATE releases SET status = 'Released', released_at = NOW() WHERE release_id = ?"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "defect.php:136"
+            ],
+            "sql": "SELECT release_id, version FROM releases WHERE release_id = ? AND project_id = ? AND status = 'Released'"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "defect.php:138"
+            ],
+            "sql": "UPDATE defects SET is_escaped = 1, discovered_release_id = ? WHERE defect_id = ?"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "admin.php:89",
+                "admin.php:92"
+            ],
+            "sql": "SELECT h.history_id, h.event_type, h.old_value, h.new_value, h.note, h.created_at, d.defect_id, d.defect_key, a.display_name AS actor FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id JOIN users a ON a.user_id = h.actor_id WHERE d.defect_key = ? ORDER BY h.created_at DESC, h.history_id DESC LIMIT 60"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "SET FOREIGN_KEY_CHECKS = 0"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "TRUNCATE TABLE attachments"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "TRUNCATE TABLE comments"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "TRUNCATE TABLE test_runs"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "TRUNCATE TABLE test_cases"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "TRUNCATE TABLE fix_attempts"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "TRUNCATE TABLE defect_history"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "TRUNCATE TABLE defects"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "TRUNCATE TABLE releases"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "TRUNCATE TABLE components"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "TRUNCATE TABLE project_members"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "TRUNCATE TABLE projects"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "TRUNCATE TABLE users"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "SET FOREIGN_KEY_CHECKS = 1"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "INSERT INTO users (user_id, display_name, email, password_hash, role, is_active, created_at) VALUES (1, 'Ada Admin (DEMO)', 'admin@bugtrail.local', '$2y$10$0nsC3kqsjUT5P7nCSzAuH.2NAG.m3Oaskfw6Jc7UZ77jvGqZcKlri', 'Administrator', 1, DATE_SUB(NOW(), INTERVAL 2160 HOUR)), (2, 'Maya Manager (DEMO)', 'manager@bugtrail.local', '$2y$10$0nsC3kqsjUT5P7nCSzAuH.2NAG.m3Oaskfw6Jc7UZ77jvGqZcKlri', 'Project Manager', 1, DATE_SUB(NOW(), INTERVAL 2160 HOUR)), (3, 'Omar Dev (DEMO)', 'omar@bugtrail.local', '$2y$10$0nsC3kqsjUT5P7nCSzAuH.2NAG.m3Oaskfw6Jc7UZ77jvGqZcKlri', 'Developer', 1, DATE_SUB(NOW(), INTERVAL 2160 HOUR)), (4, 'Lina Dev (DEMO)', 'lina@bugtrail.local', '$2y$10$0nsC3kqsjUT5P7nCSzAuH.2NAG.m3Oaskfw6Jc7UZ77jvGqZcKlri', 'Developer', 1, DATE_SUB(NOW(), INTERVAL 2160 HOUR)), (5, 'Nadia QA (DEMO)', 'qa@bugtrail.local', '$2y$10$0nsC3kqsjUT5P7nCSzAuH.2NAG.m3Oaskfw6Jc7UZ77jvGqZcKlri', 'QA Tester', 1, DATE_SUB(NOW(), INTERVAL 2160 HOUR)), (6, 'Rafi Reporter (DEMO)', 'rafi@bugtrail.local', '$2y$10$0nsC3kqsjUT5P7nCSzAuH.2NAG.m3Oaskfw6Jc7UZ77jvGqZcKlri', 'Reporter', 1, DATE_SUB(NOW(), INTERVAL 2160 HOUR)), (7, 'Sara Reporter (DEMO)', 'sara@bugtrail.local', '$2y$10$0nsC3kqsjUT5P7nCSzAuH.2NAG.m3Oaskfw6Jc7UZ77jvGqZcKlri', 'Reporter', 1, DATE_SUB(NOW(), INTERVAL 2160 HOUR))"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "INSERT INTO projects (project_id, project_key, name, description, created_by, created_at) VALUES (1, 'CP', 'Campus Portal', '[DEMO] Student-facing web portal: login, grades, notifications.', 2, DATE_SUB(NOW(), INTERVAL 2160 HOUR)), (2, 'PG', 'Pay Gateway', '[DEMO] Payment checkout and refund service.', 2, DATE_SUB(NOW(), INTERVAL 2160 HOUR)), (3, 'LT', 'Legacy Tools', '[DEMO] Archived tooling project with no defects (used by the ''no defects'' subquery).', 2, DATE_SUB(NOW(), INTERVAL 2160 HOUR))"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "INSERT INTO project_members (project_id, user_id, project_role) VALUES (1, 2, 'Owner'), (1, 3, 'Member'), (1, 4, 'Member'), (1, 5, 'Member'), (1, 6, 'Member'), (1, 7, 'Member'), (2, 2, 'Owner'), (2, 3, 'Member'), (2, 4, 'Member'), (2, 5, 'Member'), (2, 6, 'Member'), (2, 7, 'Member'), (3, 2, 'Owner')"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "INSERT INTO components (component_id, project_id, name) VALUES (1, 1, 'Login'), (2, 1, 'Grades'), (3, 1, 'Notifications'), (4, 2, 'Checkout'), (5, 2, 'Refunds'), (6, 1, 'Reports')"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "INSERT INTO releases (release_id, project_id, version, target_date, released_at, status) VALUES (1, 1, '1.0.0', DATE(DATE_SUB(NOW(), INTERVAL 60 DAY)), DATE_SUB(NOW(), INTERVAL 1440 HOUR), 'Released'), (2, 1, '1.1.0', DATE_ADD(CURDATE(), INTERVAL 7 DAY), NULL, 'In QA'), (3, 1, '1.2.0', DATE_ADD(CURDATE(), INTERVAL 40 DAY), NULL, 'Planned'), (4, 2, '0.9.0', DATE(DATE_SUB(NOW(), INTERVAL 30 DAY)), DATE_SUB(NOW(), INTERVAL 720 HOUR), 'Released'), (5, 2, '1.0.0', DATE_ADD(CURDATE(), INTERVAL 21 DAY), NULL, 'Planned')"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "INSERT INTO defects (defect_id, defect_key, project_id, component_id, reporter_id, assignee_id, title, title_norm, description, reproduction_steps, expected_result, actual_result, environment, severity, priority, status, target_release_id, is_escaped, discovered_release_id, created_at, updated_at, closed_at, reopen_count) VALUES (1, 'BT-000001', 1, 1, 6, 3, 'Login fails with trailing space in email', 'login fails with trailing space in email', 'Users whose email has a trailing space are told their credentials are wrong.', '1. Open the page 2. Perform the action 3. Observe the result', 'Behaviour matches the specification.', 'Users whose email has a trailing space are told their credentials are wrong.', 'Chrome 130 / XAMPP localhost', 'High', 'High', 'Closed', 1, 0, NULL, DATE_SUB(NOW(), INTERVAL 1680 HOUR), DATE_SUB(NOW(), INTERVAL 1320 HOUR), DATE_SUB(NOW(), INTERVAL 55 DAY), 0), (2, 'BT-000002', 1, 2, 7, 4, 'Grade export shows wrong decimal rounding', 'grade export shows wrong decimal rounding', 'CSV export rounds 87.5 to 88 instead of keeping one decimal.', '1. Open the page 2. Perform the action 3. Observe the result', 'Behaviour matches the specification.', 'CSV export rounds 87.5 to 88 instead of keeping one decimal.', 'Chrome 130 / XAMPP localhost', 'Medium', 'Medium', 'Reopened', 2, 0, NULL, DATE_SUB(NOW(), INTERVAL 1200 HOUR), DATE_SUB(NOW(), INTERVAL 480 HOUR), NULL, 1), (3, 'BT-000003', 1, 1, 6, 3, 'Password reset link expires immediately', 'password reset link expires immediately', 'The emailed reset link is already invalid when the user clicks it.', '1. Open the page 2. Perform the action 3. Observe the result', 'Behaviour matches the specification.', 'The emailed reset link is already invalid when the user clicks it.', 'Chrome 130 / XAMPP localhost', 'Critical', 'Urgent', 'In Progress', 2, 0, NULL, DATE_SUB(NOW(), INTERVAL 288 HOUR), DATE_SUB(NOW(), INTERVAL 120 HOUR), NULL, 0), (4, 'BT-000004', 1, 3, 7, NULL, 'Notification badge count not cleared', 'notification badge count not cleared', 'The unread badge stays at 3 after all notifications are opened.', '1. Open the page 2. Perform the action 3. Observe the result', 'Behaviour matches the specification.', 'The unread badge stays at 3 after all notifications are opened.', 'Chrome 130 / XAMPP localhost', 'Low', 'Low', 'New', NULL, 0, NULL, DATE_SUB(NOW(), INTERVAL 48 HOUR), DATE_SUB(NOW(), INTERVAL 48 HOUR), NULL, 0), (5, 'BT-000005', 1, 2, 6, NULL, 'Grade page slow for large classes', 'grade page slow for large classes', 'Grade page takes more than 8 seconds with 400+ students.', '1. Open the page 2. Perform the action 3. Observe the result', 'Behaviour matches the specification.', 'Grade page takes more than 8 seconds with 400+ students.', 'Chrome 130 / XAMPP localhost', 'Medium', 'High', 'Triaged', 2, 0, NULL, DATE_SUB(NOW(), INTERVAL 144 HOUR), DATE_SUB(NOW(), INTERVAL 120 HOUR), NULL, 0), (6, 'BT-000006', 1, 6, 7, 4, 'Attendance report omits last row', 'attendance report omits last row', 'The attendance report is missing the final student row.', '1. Open the page 2. Perform the action 3. Observe the result', 'Behaviour matches the specification.', 'The attendance report is missing the final student row.', 'Chrome 130 / XAMPP localhost', 'High', 'High', 'Assigned', 2, 0, NULL, DATE_SUB(NOW(), INTERVAL 120 HOUR), DATE_SUB(NOW(), INTERVAL 96 HOUR), NULL, 0), (7, 'BT-000007', 1, 1, 6, 3, 'Session not invalidated after logout', 'session not invalidated after logout', 'After logout the old session cookie still allows back-button access.', '1. Open the page 2. Perform the action 3. Observe the result', 'Behaviour matches the specification.', 'After logout the old session cookie still allows back-button access.', 'Chrome 130 / XAMPP localhost', 'Critical', 'Urgent', 'Ready for QA', 2, 0, NULL, DATE_SUB(NOW(), INTERVAL 216 HOUR), DATE_SUB(NOW(), INTERVAL 48 HOUR), NULL, 0), (8, 'BT-000008', 1, 3, 7, 4, 'Email digest sent twice', 'email digest sent twice', 'Two identical digest emails arrive at 08:00.', '1. Open the page 2. Perform the action 3. Observe the result', 'Behaviour matches the specification.', 'Two identical digest emails arrive at 08:00.', 'Chrome 130 / XAMPP localhost', 'Medium', 'Medium', 'Verified', 2, 0, NULL, DATE_SUB(NOW(), INTERVAL 480 HOUR), DATE_SUB(NOW(), INTERVAL 192 HOUR), NULL, 0), (9, 'BT-000009', 2, 4, 6, 3, 'Duplicate charge when Pay is double-clicked', 'duplicate charge when pay is double clicked', 'Clicking Pay twice quickly creates two charges.', '1. Open the page 2. Perform the action 3. Observe the result', 'Behaviour matches the specification.', 'Clicking Pay twice quickly creates two charges.', 'Chrome 130 / XAMPP localhost', 'Critical', 'Urgent', 'Closed', 5, 1, 4, DATE_SUB(NOW(), INTERVAL 600 HOUR), DATE_SUB(NOW(), INTERVAL 240 HOUR), DATE_SUB(NOW(), INTERVAL 10 DAY), 0), (10, 'BT-000010', 2, 4, 7, 4, 'Coupon code accepts expired values', 'coupon code accepts expired values', 'Expired coupons are accepted at checkout.', '1. Open the page 2. Perform the action 3. Observe the result', 'Behaviour matches the specification.', 'Expired coupons are accepted at checkout.', 'Chrome 130 / XAMPP localhost', 'High', 'High', 'In Progress', 5, 0, NULL, DATE_SUB(NOW(), INTERVAL 192 HOUR), DATE_SUB(NOW(), INTERVAL 120 HOUR), NULL, 0), (11, 'BT-000011', 2, 5, 6, NULL, 'Refund amount not rounded to 2 decimals', 'refund amount not rounded to 2 decimals', 'Refund of 10.005 is shown with three decimals.', '1. Open the page 2. Perform the action 3. Observe the result', 'Behaviour matches the specification.', 'Refund of 10.005 is shown with three decimals.', 'Chrome 130 / XAMPP localhost', 'Medium', 'Medium', 'New', NULL, 0, NULL, DATE_SUB(NOW(), INTERVAL 24 HOUR), DATE_SUB(NOW(), INTERVAL 24 HOUR), NULL, 0), (12, 'BT-000012', 2, 5, 7, 3, 'Refund email missing order id', 'refund email missing order id', 'Refund confirmation email does not include the order id.', '1. Open the page 2. Perform the action 3. Observe the result', 'Behaviour matches the specification.', 'Refund confirmation email does not include the order id.', 'Chrome 130 / XAMPP localhost', 'Low', 'Low', 'Won''t Fix', NULL, 0, NULL, DATE_SUB(NOW(), INTERVAL 960 HOUR), DATE_SUB(NOW(), INTERVAL 720 HOUR), DATE_SUB(NOW(), INTERVAL 30 DAY), 0), (13, 'BT-000013', 1, 1, 6, NULL, 'Login page footer has a typo', 'login page footer has a typo', 'Footer reads ''Copyrite''.', '1. Open the page 2. Perform the action 3. Observe the result', 'Behaviour matches the specification.', 'Footer reads ''Copyrite''.', 'Chrome 130 / XAMPP localhost', 'Low', 'Low', 'Duplicate', NULL, 0, NULL, DATE_SUB(NOW(), INTERVAL 336 HOUR), DATE_SUB(NOW(), INTERVAL 312 HOUR), DATE_SUB(NOW(), INTERVAL 13 DAY), 0), (14, 'BT-000014', 2, 4, 6, 4, 'Checkout crashes on empty cart', 'checkout crashes on empty cart', 'Opening checkout with an empty cart throws a server error.', '1. Open the page 2. Perform the action 3. Observe the result', 'Behaviour matches the specification.', 'Opening checkout with an empty cart throws a server error.', 'Chrome 130 / XAMPP localhost', 'High', 'High', 'Assigned', 5, 1, 4, DATE_SUB(NOW(), INTERVAL 216 HOUR), DATE_SUB(NOW(), INTERVAL 168 HOUR), NULL, 0), (15, 'BT-000015', 2, 5, 7, NULL, 'Refund status label shows raw code', 'refund status label shows raw code', 'Refund status shows RF_PEND instead of ''Pending''.', '1. Open the page 2. Perform the action 3. Observe the result', 'Behaviour matches the specification.', 'Refund status shows RF_PEND instead of ''Pending''.', 'Chrome 130 / XAMPP localhost', 'Low', 'Low', 'Not Reproducible', NULL, 0, NULL, DATE_SUB(NOW(), INTERVAL 432 HOUR), DATE_SUB(NOW(), INTERVAL 384 HOUR), DATE_SUB(NOW(), INTERVAL 16 DAY), 0), (16, 'BT-000016', 1, 2, 6, 3, 'Grade chart tooltip overlaps axis', 'grade chart tooltip overlaps axis', 'Tooltip covers the y-axis labels on small screens.', '1. Open the page 2. Perform the action 3. Observe the result', 'Behaviour matches the specification.', 'Tooltip covers the y-axis labels on small screens.', 'Chrome 130 / XAMPP localhost', 'Low', 'Medium', 'Ready for QA', 2, 0, NULL, DATE_SUB(NOW(), INTERVAL 192 HOUR), DATE_SUB(NOW(), INTERVAL 72 HOUR), NULL, 0), (17, 'BT-000017', 1, 1, 7, NULL, 'Remember-me cookie ignored after browser restart', 'remember me cookie ignored after browser restart', 'Remember-me does not keep the user signed in.', '1. Open the page 2. Perform the action 3. Observe the result', 'Behaviour matches the specification.', 'Remember-me does not keep the user signed in.', 'Chrome 130 / XAMPP localhost', 'Medium', 'Medium', 'Triaged', 3, 0, NULL, DATE_SUB(NOW(), INTERVAL 96 HOUR), DATE_SUB(NOW(), INTERVAL 72 HOUR), NULL, 0)"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "INSERT INTO fix_attempts (fix_id, defect_id, developer_id, summary, version_reference, submitted_at, status) VALUES (1, 1, 3, 'Trim whitespace from the email before lookup', 'v1.0.0-rc1', DATE_SUB(NOW(), INTERVAL 1440 HOUR), 'Passed'), (2, 2, 4, 'Use decimal rounding helper in the CSV exporter', 'v1.0.0-rc3', DATE_SUB(NOW(), INTERVAL 1008 HOUR), 'Passed'), (3, 3, 3, 'Extend reset-token lifetime to 60 minutes', 'v1.1.0-b2', DATE_SUB(NOW(), INTERVAL 168 HOUR), 'Failed'), (4, 7, 3, 'Destroy the server session on logout', 'v1.1.0-b4', DATE_SUB(NOW(), INTERVAL 48 HOUR), 'Submitted'), (5, 8, 4, 'De-duplicate the digest job with a lock', 'v1.1.0-b3', DATE_SUB(NOW(), INTERVAL 240 HOUR), 'Passed'), (6, 9, 3, 'Disable Pay button after first click and add idempotency key', 'v0.9.0-rc1', DATE_SUB(NOW(), INTERVAL 336 HOUR), 'Passed'), (7, 16, 3, 'Clamp tooltip position inside plot area', 'v1.1.0-b4', DATE_SUB(NOW(), INTERVAL 72 HOUR), 'Submitted')"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "INSERT INTO test_cases (test_case_id, project_id, component_id, title, preconditions, steps, expected_result, created_by, is_active) VALUES (1, 1, 1, 'Login with an email that has trailing whitespace', 'A registered account exists.', '1. Open login 2. Enter ''user@x.com '' (trailing space) 3. Submit', 'User is signed in.', 5, 1), (2, 1, 2, 'Grade export keeps one decimal place', 'Class has a grade of 87.5.', '1. Open Grades 2. Export CSV', 'CSV shows 87.5.', 5, 1), (3, 1, 1, 'Password reset link stays valid for 60 minutes', 'User requested a reset.', '1. Request reset 2. Wait 5 minutes 3. Open link', 'Reset form opens.', 5, 1), (4, 1, 1, 'Logout invalidates the session', 'User is signed in.', '1. Logout 2. Press browser Back 3. Reload', 'Login page is shown.', 5, 1), (5, 1, 3, 'Digest email is sent exactly once', 'Digest enabled.', '1. Trigger digest job 2. Count emails', 'Exactly one email.', 5, 1), (6, 2, 4, 'Pay button cannot double-charge', 'Cart has one item.', '1. Double-click Pay quickly', 'Exactly one charge is created.', 5, 1), (7, 1, 2, 'Grade chart tooltip stays inside plot', 'Grades chart visible on a 360px screen.', '1. Hover a bar', 'Tooltip does not cover axis labels.', 5, 1)"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "INSERT INTO test_runs (test_run_id, test_case_id, defect_id, fix_id, tester_id, result, actual_result, build_reference, executed_at) VALUES (1, 1, 1, 1, 5, 'Pass', 'User signed in as expected.', 'v1.0.0-rc1', DATE_SUB(NOW(), INTERVAL 1392 HOUR)), (2, 2, 2, 2, 5, 'Pass', 'CSV shows 87.5.', 'v1.0.0-rc3', DATE_SUB(NOW(), INTERVAL 960 HOUR)), (3, 3, 3, 3, 5, 'Fail', 'Link was already expired after 2 minutes.', 'v1.1.0-b2', DATE_SUB(NOW(), INTERVAL 120 HOUR)), (4, 5, 8, 5, 5, 'Pass', 'Single email received.', 'v1.1.0-b3', DATE_SUB(NOW(), INTERVAL 192 HOUR)), (5, 6, 9, 6, 5, 'Pass', 'One charge created.', 'v0.9.0-rc1', DATE_SUB(NOW(), INTERVAL 288 HOUR)), (6, 7, 16, 7, 5, 'Blocked', 'Staging chart service was down.', 'v1.1.0-b4', DATE_SUB(NOW(), INTERVAL 24 HOUR))"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "INSERT INTO defect_history (defect_id, actor_id, event_type, old_value, new_value, note, created_at) VALUES (1, 6, 'created', NULL, 'New', 'Defect reported', DATE_SUB(NOW(), INTERVAL 1680 HOUR)), (1, 2, 'status_change', 'New', 'Triaged', NULL, DATE_SUB(NOW(), INTERVAL 1656 HOUR)), (1, 2, 'status_change', 'Triaged', 'Assigned', NULL, DATE_SUB(NOW(), INTERVAL 1632 HOUR)), (1, 2, 'assignment', NULL, 'Omar Dev (DEMO)', 'Assigned during triage', DATE_SUB(NOW(), INTERVAL 1632 HOUR)), (1, 3, 'status_change', 'Assigned', 'In Progress', NULL, DATE_SUB(NOW(), INTERVAL 1584 HOUR)), (1, 3, 'status_change', 'In Progress', 'Ready for QA', NULL, DATE_SUB(NOW(), INTERVAL 1440 HOUR)), (1, 5, 'qa_result', NULL, 'Pass', 'Run #1 (v1.0.0-rc1)', DATE_SUB(NOW(), INTERVAL 1392 HOUR)), (1, 5, 'status_change', 'Ready for QA', 'Verified', 'QA Pass recorded.', DATE_SUB(NOW(), INTERVAL 1368 HOUR)), (1, 2, 'status_change', 'Verified', 'Closed', NULL, DATE_SUB(NOW(), INTERVAL 1320 HOUR)), (2, 7, 'created', NULL, 'New', 'Defect reported', DATE_SUB(NOW(), INTERVAL 1200 HOUR)), (2, 2, 'status_change', 'New', 'Triaged', NULL, DATE_SUB(NOW(), INTERVAL 1176 HOUR)), (2, 2, 'status_change', 'Triaged', 'Assigned', NULL, DATE_SUB(NOW(), INTERVAL 1152 HOUR)), (2, 2, 'assignment', NULL, 'Lina Dev (DEMO)', 'Assigned during triage', DATE_SUB(NOW(), INTERVAL 1152 HOUR)), (2, 4, 'status_change', 'Assigned', 'In Progress', NULL, DATE_SUB(NOW(), INTERVAL 1104 HOUR)), (2, 4, 'status_change', 'In Progress', 'Ready for QA', NULL, DATE_SUB(NOW(), INTERVAL 1008 HOUR)), (2, 5, 'status_change', 'Ready for QA', 'Verified', 'QA Pass recorded.', DATE_SUB(NOW(), INTERVAL 960 HOUR)), (12, 7, 'created', NULL, 'New', 'Defect reported', DATE_SUB(NOW(), INTERVAL 960 HOUR)), (2, 5, 'qa_result', NULL, 'Pass', 'Run #2 (v1.0.0-rc3)', DATE_SUB(NOW(), INTERVAL 960 HOUR)), (12, 2, 'status_change', 'New', 'Triaged', NULL, DATE_SUB(NOW(), INTERVAL 936 HOUR)), (2, 2, 'status_change', 'Verified', 'Closed', NULL, DATE_SUB(NOW(), INTERVAL 912 HOUR)), (12, 2, 'status_change', 'Triaged', 'Won''t Fix', 'Cosmetic; email template is being replaced.', DATE_SUB(NOW(), INTERVAL 720 HOUR)), (9, 6, 'created', NULL, 'New', 'Defect reported', DATE_SUB(NOW(), INTERVAL 600 HOUR)), (9, 2, 'escaped', NULL, 'Escaped to release PG 0.9.0', 'Found by customers after release', DATE_SUB(NOW(), INTERVAL 600 HOUR)), (9, 2, 'status_change', 'New', 'Triaged', NULL, DATE_SUB(NOW(), INTERVAL 576 HOUR)), (9, 2, 'status_change', 'Triaged', 'Assigned', NULL, DATE_SUB(NOW(), INTERVAL 576 HOUR)), (9, 2, 'assignment', NULL, 'Omar Dev (DEMO)', 'Assigned during triage', DATE_SUB(NOW(), INTERVAL 576 HOUR)), (9, 3, 'status_change', 'Assigned', 'In Progress', NULL, DATE_SUB(NOW(), INTERVAL 528 HOUR)), (2, 2, 'status_change', 'Closed', 'Reopened', 'Rounding bug seen again on a new term''s export.', DATE_SUB(NOW(), INTERVAL 480 HOUR)), (8, 7, 'created', NULL, 'New', 'Defect reported', DATE_SUB(NOW(), INTERVAL 480 HOUR)), (8, 2, 'status_change', 'New', 'Triaged', NULL, DATE_SUB(NOW(), INTERVAL 456 HOUR)), (8, 2, 'status_change', 'Triaged', 'Assigned', NULL, DATE_SUB(NOW(), INTERVAL 456 HOUR)), (8, 2, 'assignment', NULL, 'Lina Dev (DEMO)', 'Assigned during triage', DATE_SUB(NOW(), INTERVAL 456 HOUR)), (15, 7, 'created', NULL, 'New', 'Defect reported', DATE_SUB(NOW(), INTERVAL 432 HOUR)), (8, 4, 'status_change', 'Assigned', 'In Progress', NULL, DATE_SUB(NOW(), INTERVAL 408 HOUR)), (15, 2, 'status_change', 'New', 'Not Reproducible', 'Could not reproduce on 3 builds.', DATE_SUB(NOW(), INTERVAL 384 HOUR)), (9, 3, 'status_change', 'In Progress', 'Ready for QA', NULL, DATE_SUB(NOW(), INTERVAL 336 HOUR)), (13, 6, 'created', NULL, 'New', 'Defect reported', DATE_SUB(NOW(), INTERVAL 336 HOUR)), (13, 2, 'status_change', 'New', 'Duplicate', 'Already tracked in the UI polish backlog.', DATE_SUB(NOW(), INTERVAL 312 HOUR)), (3, 6, 'created', NULL, 'New', 'Defect reported', DATE_SUB(NOW(), INTERVAL 288 HOUR)), (9, 5, 'status_change', 'Ready for QA', 'Verified', 'QA Pass recorded.', DATE_SUB(NOW(), INTERVAL 288 HOUR)), (9, 5, 'qa_result', NULL, 'Pass', 'Run #5 (v0.9.0-rc1)', DATE_SUB(NOW(), INTERVAL 288 HOUR)), (3, 2, 'status_change', 'New', 'Triaged', NULL, DATE_SUB(NOW(), INTERVAL 264 HOUR)), (3, 2, 'status_change', 'Triaged', 'Assigned', NULL, DATE_SUB(NOW(), INTERVAL 264 HOUR)), (3, 2, 'assignment', NULL, 'Omar Dev (DEMO)', 'Assigned during triage', DATE_SUB(NOW(), INTERVAL 264 HOUR)), (3, 3, 'status_change', 'Assigned', 'In Progress', NULL, DATE_SUB(NOW(), INTERVAL 240 HOUR)), (8, 4, 'status_change', 'In Progress', 'Ready for QA', NULL, DATE_SUB(NOW(), INTERVAL 240 HOUR)), (9, 2, 'status_change', 'Verified', 'Closed', NULL, DATE_SUB(NOW(), INTERVAL 240 HOUR)), (7, 6, 'created', NULL, 'New', 'Defect reported', DATE_SUB(NOW(), INTERVAL 216 HOUR)), (14, 6, 'created', NULL, 'New', 'Defect reported', DATE_SUB(NOW(), INTERVAL 216 HOUR)), (14, 2, 'escaped', NULL, 'Escaped to release PG 0.9.0', 'Found by customers after release', DATE_SUB(NOW(), INTERVAL 216 HOUR)), (7, 2, 'status_change', 'New', 'Triaged', NULL, DATE_SUB(NOW(), INTERVAL 192 HOUR)), (7, 2, 'status_change', 'Triaged', 'Assigned', NULL, DATE_SUB(NOW(), INTERVAL 192 HOUR)), (7, 2, 'assignment', NULL, 'Omar Dev (DEMO)', 'Assigned during triage', DATE_SUB(NOW(), INTERVAL 192 HOUR)), (8, 5, 'status_change', 'Ready for QA', 'Verified', 'QA Pass recorded.', DATE_SUB(NOW(), INTERVAL 192 HOUR)), (10, 7, 'created', NULL, 'New', 'Defect reported', DATE_SUB(NOW(), INTERVAL 192 HOUR)), (14, 2, 'status_change', 'New', 'Triaged', NULL, DATE_SUB(NOW(), INTERVAL 192 HOUR)), (16, 6, 'created', NULL, 'New', 'Defect reported', DATE_SUB(NOW(), INTERVAL 192 HOUR)), (8, 5, 'qa_result', NULL, 'Pass', 'Run #4 (v1.1.0-b3)', DATE_SUB(NOW(), INTERVAL 192 HOUR)), (3, 3, 'status_change', 'In Progress', 'Ready for QA', NULL, DATE_SUB(NOW(), INTERVAL 168 HOUR)), (7, 3, 'status_change', 'Assigned', 'In Progress', NULL, DATE_SUB(NOW(), INTERVAL 168 HOUR)), (10, 2, 'status_change', 'New', 'Triaged', NULL, DATE_SUB(NOW(), INTERVAL 168 HOUR)), (10, 2, 'status_change', 'Triaged', 'Assigned', NULL, DATE_SUB(NOW(), INTERVAL 168 HOUR)), (10, 2, 'assignment', NULL, 'Lina Dev (DEMO)', 'Assigned during triage', DATE_SUB(NOW(), INTERVAL 168 HOUR)), (14, 2, 'status_change', 'Triaged', 'Assigned', NULL, DATE_SUB(NOW(), INTERVAL 168 HOUR)), (14, 2, 'assignment', NULL, 'Lina Dev (DEMO)', 'Assigned during triage', DATE_SUB(NOW(), INTERVAL 168 HOUR)), (16, 2, 'status_change', 'New', 'Triaged', NULL, DATE_SUB(NOW(), INTERVAL 168 HOUR)), (16, 2, 'status_change', 'Triaged', 'Assigned', NULL, DATE_SUB(NOW(), INTERVAL 168 HOUR)), (16, 2, 'assignment', NULL, 'Omar Dev (DEMO)', 'Assigned during triage', DATE_SUB(NOW(), INTERVAL 168 HOUR)), (3, 3, 'fix_submitted', NULL, 'v1.1.0-b2', 'Extend reset-token lifetime to 60 minutes', DATE_SUB(NOW(), INTERVAL 168 HOUR)), (5, 6, 'created', NULL, 'New', 'Defect reported', DATE_SUB(NOW(), INTERVAL 144 HOUR)), (16, 3, 'status_change', 'Assigned', 'In Progress', NULL, DATE_SUB(NOW(), INTERVAL 144 HOUR)), (3, 5, 'status_change', 'Ready for QA', 'In Progress', 'QA run #3 failed: returned to development.', DATE_SUB(NOW(), INTERVAL 120 HOUR)), (5, 2, 'status_change', 'New', 'Triaged', NULL, DATE_SUB(NOW(), INTERVAL 120 HOUR)), (6, 7, 'created', NULL, 'New', 'Defect reported', DATE_SUB(NOW(), INTERVAL 120 HOUR)), (10, 4, 'status_change', 'Assigned', 'In Progress', NULL, DATE_SUB(NOW(), INTERVAL 120 HOUR)), (3, 5, 'qa_result', NULL, 'Fail', 'Run #3 (v1.1.0-b2): link expired after 2 minutes', DATE_SUB(NOW(), INTERVAL 120 HOUR)), (5, 2, 'priority_change', 'Medium', 'High', 'Large classes affected', DATE_SUB(NOW(), INTERVAL 120 HOUR)), (6, 2, 'status_change', 'New', 'Triaged', NULL, DATE_SUB(NOW(), INTERVAL 96 HOUR)), (6, 2, 'status_change', 'Triaged', 'Assigned', NULL, DATE_SUB(NOW(), INTERVAL 96 HOUR)), (6, 2, 'assignment', NULL, 'Lina Dev (DEMO)', 'Assigned during triage', DATE_SUB(NOW(), INTERVAL 96 HOUR)), (17, 7, 'created', NULL, 'New', 'Defect reported', DATE_SUB(NOW(), INTERVAL 96 HOUR)), (16, 3, 'status_change', 'In Progress', 'Ready for QA', NULL, DATE_SUB(NOW(), INTERVAL 72 HOUR)), (17, 2, 'status_change', 'New', 'Triaged', NULL, DATE_SUB(NOW(), INTERVAL 72 HOUR)), (16, 3, 'fix_submitted', NULL, 'v1.1.0-b4', 'Clamp tooltip position inside plot area', DATE_SUB(NOW(), INTERVAL 72 HOUR)), (4, 7, 'created', NULL, 'New', 'Defect reported', DATE_SUB(NOW(), INTERVAL 48 HOUR)), (7, 3, 'status_change', 'In Progress', 'Ready for QA', NULL, DATE_SUB(NOW(), INTERVAL 48 HOUR)), (7, 3, 'fix_submitted', NULL, 'v1.1.0-b4', 'Destroy the server session on logout', DATE_SUB(NOW(), INTERVAL 48 HOUR)), (11, 6, 'created', NULL, 'New', 'Defect reported', DATE_SUB(NOW(), INTERVAL 24 HOUR)), (16, 5, 'qa_result', NULL, 'Blocked', 'Run #6 (v1.1.0-b4): staging chart service down', DATE_SUB(NOW(), INTERVAL 24 HOUR))"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "INSERT INTO comments (defect_id, author_id, body, created_at) VALUES (3, 6, 'Happens on every attempt, even immediately after requesting the link.', DATE_SUB(NOW(), INTERVAL 288 HOUR)), (3, 3, 'Token TTL was 0 on staging config; extended in b2.', DATE_SUB(NOW(), INTERVAL 168 HOUR)), (3, 5, 'Still failing on b2, details in run #3.', DATE_SUB(NOW(), INTERVAL 120 HOUR)), (9, 2, 'Customers reported double charges after 0.9.0 went live.', DATE_SUB(NOW(), INTERVAL 576 HOUR)), (2, 7, 'Seen again after the new term import.', DATE_SUB(NOW(), INTERVAL 480 HOUR))"
+        },
+        {
+            "count": 3,
+            "sources": [
+                "sql_library.php:45"
+            ],
+            "sql": "SELECT COUNT(*) FROM projects WHERE project_key = 'ZZ'"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "USE bugtrail_sql_audit"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:55"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects d WHERE d.project_id IN (?,?,?) AND d.created_at >= ?"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) AND d.created_at >= ? ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:55"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects d WHERE d.project_id IN (?,?,?) AND d.severity = ?"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) AND d.severity = ? ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:55"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects d WHERE d.project_id IN (?,?,?) AND d.priority = ?"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) AND d.priority = ? ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:55"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects d WHERE d.project_id IN (?,?,?) AND d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) AND d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:55"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects d WHERE d.project_id IN (?,?,?) AND d.is_escaped = 1"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) AND d.is_escaped = 1 ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:55"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects d WHERE d.project_id IN (?,?,?) AND d.reopen_count > 0"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) AND d.reopen_count > 0 ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:55"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects d WHERE d.project_id IN (?,?,?) AND d.assignee_id IS NULL"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) AND d.assignee_id IS NULL ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:55"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects d WHERE d.project_id IN (?,?,?) AND d.project_id = ?"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) AND d.project_id = ? ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:55"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects d WHERE d.project_id IN (?,?,?) AND d.component_id = ?"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) AND d.component_id = ? ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:55"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects d WHERE d.project_id IN (?,?,?) AND d.created_at >= ? AND d.created_at < DATE_ADD(?, INTERVAL 1 DAY)"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) AND d.created_at >= ? AND d.created_at < DATE_ADD(?, INTERVAL 1 DAY) ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) ORDER BY d.defect_id ASC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) ORDER BY d.title ASC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) ORDER BY d.status ASC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) ORDER BY d.severity ASC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) ORDER BY d.priority ASC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) ORDER BY d.created_at ASC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) ORDER BY d.updated_at ASC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 10"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "admin.php:89",
+                "admin.php:92"
+            ],
+            "sql": "SELECT h.history_id, h.event_type, h.old_value, h.new_value, h.note, h.created_at, d.defect_id, d.defect_key, a.display_name AS actor FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id JOIN users a ON a.user_id = h.actor_id WHERE h.event_type = ? AND d.defect_key = ? ORDER BY h.created_at DESC, h.history_id DESC LIMIT 60"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defect_new.php:71"
+            ],
+            "sql": "SELECT c.component_id, CONCAT(p.project_key, ' / ', c.name) AS label FROM components c JOIN projects p ON p.project_id = c.project_id WHERE c.project_id IN (?,?,?) ORDER BY p.project_key, c.name"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "qa.php:184"
+            ],
+            "sql": "SELECT r.*, tc.title AS case_title, p.project_key, d.defect_key, d.defect_id AS did, d.status AS dstatus, u.display_name AS tester FROM test_runs r JOIN test_cases tc ON tc.test_case_id = r.test_case_id JOIN projects p ON p.project_id = tc.project_id LEFT JOIN defects d ON d.defect_id = r.defect_id JOIN users u ON u.user_id = r.tester_id WHERE tc.project_id IN (?,?,?) ORDER BY r.executed_at DESC, r.test_run_id DESC LIMIT 100"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "qa.php:188"
+            ],
+            "sql": "SELECT COALESCE(SUM(r.result='Pass'),0) AS p, COALESCE(SUM(r.result='Fail'),0) AS f, COALESCE(SUM(r.result='Blocked'),0) AS b FROM test_runs r JOIN test_cases tc ON tc.test_case_id = r.test_case_id WHERE tc.project_id IN (?,?,?)"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "qa.php:190"
+            ],
+            "sql": "SELECT * FROM v_qa_failure_summary WHERE project_id IN (?,?,?) AND failed_runs > 0 ORDER BY failed_runs DESC, last_failure_at DESC"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "index.php:11"
+            ],
+            "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')), 0) AS open_n, COALESCE(SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') AND d.severity = 'Critical'), 0) AS critical_open, COALESCE(SUM(d.status = 'Ready for QA'), 0) AS ready_qa, COALESCE(SUM(d.reopen_count > 0), 0) AS reopened, COALESCE(SUM(d.is_escaped), 0) AS `escaped`, COALESCE(SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') AND d.assignee_id IS NULL), 0) AS unassigned FROM defects d WHERE d.project_id IN (?,?) AND (d.assignee_id = ? OR d.reporter_id = ?)"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "index.php:19"
+            ],
+            "sql": "SELECT COUNT(*) FROM test_runs tr JOIN defects d ON d.defect_id = tr.defect_id WHERE tr.result = 'Fail' AND d.project_id IN (?,?) AND (d.assignee_id = ? OR d.reporter_id = ?)"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "index.php:23"
+            ],
+            "sql": "SELECT d.status, COUNT(*) AS n FROM defects d WHERE d.project_id IN (?,?) AND (d.assignee_id = ? OR d.reporter_id = ?) GROUP BY d.status"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "index.php:27"
+            ],
+            "sql": "SELECT d.severity, COUNT(*) AS n FROM defects d WHERE d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix') AND d.project_id IN (?,?) AND (d.assignee_id = ? OR d.reporter_id = ?) GROUP BY d.severity"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "index.php:36"
+            ],
+            "sql": "SELECT DATE(d.created_at) AS day, COUNT(*) AS n FROM defects d WHERE d.created_at >= DATE_SUB(CURDATE(), INTERVAL 13 DAY) AND d.project_id IN (?,?) AND (d.assignee_id = ? OR d.reporter_id = ?) GROUP BY DATE(d.created_at)"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "index.php:40"
+            ],
+            "sql": "SELECT DATE(d.closed_at) AS day, COUNT(*) AS n FROM defects d WHERE d.closed_at >= DATE_SUB(CURDATE(), INTERVAL 13 DAY) AND d.project_id IN (?,?) AND (d.assignee_id = ? OR d.reporter_id = ?) GROUP BY DATE(d.closed_at)"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "index.php:46"
+            ],
+            "sql": "SELECT h.history_id, h.event_type, h.old_value, h.new_value, h.note, h.created_at, d.defect_id, d.defect_key, d.title, a.display_name AS actor FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id JOIN users a ON a.user_id = h.actor_id WHERE d.project_id IN (?,?) AND (d.assignee_id = ? OR d.reporter_id = ?) ORDER BY h.created_at DESC, h.history_id DESC LIMIT 8"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:55"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects d WHERE d.project_id IN (?,?) AND (d.assignee_id = ? OR d.reporter_id = ?)"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?) AND (d.assignee_id = ? OR d.reporter_id = ?) ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "reports.php:16"
+            ],
+            "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(d.is_escaped), 0) AS `escaped`, COALESCE(SUM(d.reopen_count > 0), 0) AS reopened, AVG(CASE WHEN d.status = 'Closed' THEN TIMESTAMPDIFF(HOUR, d.created_at, d.closed_at) END) / 24 AS avg_days FROM defects d WHERE d.project_id IN (?,?)"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "reports.php:21"
+            ],
+            "sql": "SELECT COUNT(DISTINCT h.defect_id) FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id WHERE h.event_type = 'status_change' AND h.new_value = 'Closed' AND d.project_id IN (?,?)"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "reports.php:26"
+            ],
+            "sql": "SELECT d.status, COUNT(*) AS n FROM defects d WHERE d.project_id IN (?,?) GROUP BY d.status ORDER BY n DESC"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "reports.php:27"
+            ],
+            "sql": "SELECT d.severity, COUNT(*) AS n, SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')) AS open_n FROM defects d WHERE d.project_id IN (?,?) GROUP BY d.severity ORDER BY d.severity DESC"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "reports.php:28"
+            ],
+            "sql": "SELECT p.project_key, COALESCE(c.name, '(no component)') AS component, COUNT(*) AS n, SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')) AS open_n FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id WHERE d.project_id IN (?,?) GROUP BY p.project_key, c.component_id, c.name ORDER BY n DESC, p.project_key"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "reports.php:32"
+            ],
+            "sql": "SELECT * FROM v_defect_summary_by_project WHERE project_id IN (?,?) ORDER BY project_key"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "reports.php:33"
+            ],
+            "sql": "SELECT * FROM v_qa_failure_summary WHERE project_id IN (?,?) AND (failed_runs > 0 OR blocked_runs > 0) ORDER BY failed_runs DESC, defect_key"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "qa.php:158"
+            ],
+            "sql": "SELECT tc.test_case_id, CONCAT('TC-', tc.test_case_id, ' \u00b7 ', p.project_key, ' \u00b7 ', tc.title) AS l FROM test_cases tc JOIN projects p ON p.project_id = tc.project_id WHERE tc.is_active = 1 AND tc.project_id IN (?,?) ORDER BY tc.test_case_id"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "qa.php:161"
+            ],
+            "sql": "SELECT d.defect_id, CONCAT(d.defect_key, ' [', d.status, '] ', d.title) AS l FROM defects d WHERE d.project_id IN (?,?) AND d.status IN ('In Progress','Ready for QA','Verified','Closed','Reopened') ORDER BY (d.status = 'Ready for QA') DESC, d.defect_id DESC"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "qa.php:184"
+            ],
+            "sql": "SELECT r.*, tc.title AS case_title, p.project_key, d.defect_key, d.defect_id AS did, d.status AS dstatus, u.display_name AS tester FROM test_runs r JOIN test_cases tc ON tc.test_case_id = r.test_case_id JOIN projects p ON p.project_id = tc.project_id LEFT JOIN defects d ON d.defect_id = r.defect_id JOIN users u ON u.user_id = r.tester_id WHERE tc.project_id IN (?,?) ORDER BY r.executed_at DESC, r.test_run_id DESC LIMIT 100"
+        },
+        {
+            "count": 2,
+            "sources": [
+                "qa.php:184"
+            ],
+            "sql": "SELECT r.*, tc.title AS case_title, p.project_key, d.defect_key, d.defect_id AS did, d.status AS dstatus, u.display_name AS tester FROM test_runs r JOIN test_cases tc ON tc.test_case_id = r.test_case_id JOIN projects p ON p.project_id = tc.project_id LEFT JOIN defects d ON d.defect_id = r.defect_id JOIN users u ON u.user_id = r.tester_id WHERE tc.project_id IN (?,?) AND r.result = ? ORDER BY r.executed_at DESC, r.test_run_id DESC LIMIT 100"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "defects.php:55"
+            ],
+            "sql": "SELECT COUNT(*) FROM defects d WHERE d.project_id IN (?,?,?) AND d.created_at < DATE_ADD(?, INTERVAL 1 DAY)"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "defects.php:61"
+            ],
+            "sql": "SELECT d.defect_id, d.defect_key, d.title, d.status, d.severity, d.priority, d.is_escaped, d.reopen_count, d.created_at, p.project_key, c.name AS component, asg.display_name AS assignee FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id LEFT JOIN users asg ON asg.user_id = d.assignee_id WHERE d.project_id IN (?,?,?) AND d.created_at < DATE_ADD(?, INTERVAL 1 DAY) ORDER BY d.created_at DESC, d.defect_id DESC LIMIT 10 OFFSET 0"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "reports.php:16"
+            ],
+            "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(d.is_escaped), 0) AS `escaped`, COALESCE(SUM(d.reopen_count > 0), 0) AS reopened, AVG(CASE WHEN d.status = 'Closed' THEN TIMESTAMPDIFF(HOUR, d.created_at, d.closed_at) END) / 24 AS avg_days FROM defects d WHERE d.project_id IN (?,?,?) AND d.created_at >= ?"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "reports.php:21"
+            ],
+            "sql": "SELECT COUNT(DISTINCT h.defect_id) FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id WHERE h.event_type = 'status_change' AND h.new_value = 'Closed' AND d.project_id IN (?,?,?) AND d.created_at >= ?"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "reports.php:26"
+            ],
+            "sql": "SELECT d.status, COUNT(*) AS n FROM defects d WHERE d.project_id IN (?,?,?) AND d.created_at >= ? GROUP BY d.status ORDER BY n DESC"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "reports.php:27"
+            ],
+            "sql": "SELECT d.severity, COUNT(*) AS n, SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')) AS open_n FROM defects d WHERE d.project_id IN (?,?,?) AND d.created_at >= ? GROUP BY d.severity ORDER BY d.severity DESC"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "reports.php:28"
+            ],
+            "sql": "SELECT p.project_key, COALESCE(c.name, '(no component)') AS component, COUNT(*) AS n, SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')) AS open_n FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id WHERE d.project_id IN (?,?,?) AND d.created_at >= ? GROUP BY p.project_key, c.component_id, c.name ORDER BY n DESC, p.project_key"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "reports.php:16"
+            ],
+            "sql": "SELECT COUNT(*) AS total, COALESCE(SUM(d.is_escaped), 0) AS `escaped`, COALESCE(SUM(d.reopen_count > 0), 0) AS reopened, AVG(CASE WHEN d.status = 'Closed' THEN TIMESTAMPDIFF(HOUR, d.created_at, d.closed_at) END) / 24 AS avg_days FROM defects d WHERE d.project_id IN (?,?,?) AND d.created_at < DATE_ADD(?, INTERVAL 1 DAY)"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "reports.php:21"
+            ],
+            "sql": "SELECT COUNT(DISTINCT h.defect_id) FROM defect_history h JOIN defects d ON d.defect_id = h.defect_id WHERE h.event_type = 'status_change' AND h.new_value = 'Closed' AND d.project_id IN (?,?,?) AND d.created_at < DATE_ADD(?, INTERVAL 1 DAY)"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "reports.php:26"
+            ],
+            "sql": "SELECT d.status, COUNT(*) AS n FROM defects d WHERE d.project_id IN (?,?,?) AND d.created_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY d.status ORDER BY n DESC"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "reports.php:27"
+            ],
+            "sql": "SELECT d.severity, COUNT(*) AS n, SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')) AS open_n FROM defects d WHERE d.project_id IN (?,?,?) AND d.created_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY d.severity ORDER BY d.severity DESC"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "reports.php:28"
+            ],
+            "sql": "SELECT p.project_key, COALESCE(c.name, '(no component)') AS component, COUNT(*) AS n, SUM(d.status NOT IN ('Closed','Duplicate','Not Reproducible','Won''t Fix')) AS open_n FROM defects d JOIN projects p ON p.project_id = d.project_id LEFT JOIN components c ON c.component_id = d.component_id WHERE d.project_id IN (?,?,?) AND d.created_at < DATE_ADD(?, INTERVAL 1 DAY) GROUP BY p.project_key, c.component_id, c.name ORDER BY n DESC, p.project_key"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "sql_library.php:57"
+            ],
+            "sql": "INSERT INTO projects (project_key, name, description, created_by) VALUES ('ZZ', 'Scratch (demo)', 'transaction demo', ?)"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "sql_library.php:59"
+            ],
+            "sql": "UPDATE projects SET name = 'Scratch (renamed)' WHERE project_key = 'ZZ'"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "sql_library.php:60"
+            ],
+            "sql": "SELECT name FROM projects WHERE project_key = 'ZZ'"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "sql_library.php:48"
+            ],
+            "sql": "INSERT INTO projects (project_key, name, created_by) VALUES ('ZZ', 'Duplicate key', ?)"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "sql_library.php:48"
+            ],
+            "sql": "INSERT INTO defects (defect_key, project_id, reporter_id, title, title_norm, description) VALUES ('X-000001', 999999, ?, 'x', 'x', 'x')"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "sql_library.php:48"
+            ],
+            "sql": "INSERT INTO defects (defect_key, project_id, reporter_id, title, title_norm, description) VALUES ('X-000002', 1, ?, NULL, 'x', 'x')"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "sql_library.php:48"
+            ],
+            "sql": "INSERT INTO defects (defect_key, project_id, reporter_id, title, title_norm, description, severity) VALUES ('X-000003', 1, ?, 'x', 'x', 'x', 'Blocker')"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "sql_library.php:48"
+            ],
+            "sql": "INSERT INTO releases (project_id, version, status) VALUES (1, 'ZZ-demo', 'Released')"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "sql_library.php:48"
+            ],
+            "sql": "UPDATE defect_history SET note = 'tampered' ORDER BY history_id LIMIT 1"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "sql_library.php:48"
+            ],
+            "sql": "DELETE FROM defect_history ORDER BY history_id LIMIT 1"
+        },
+        {
+            "count": 1,
+            "sources": [
+                "includes/sqlrunner.php:69"
+            ],
+            "sql": "USE `bugtrail_sql_audit`"
+        }
+    ]
+}

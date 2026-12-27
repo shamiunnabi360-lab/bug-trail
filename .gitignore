@@ -1,0 +1,26 @@
+# BugTrail — keep secrets, logs, dumps and backups out of version control
+
+# Local configuration (real credentials). Copy config.example.php to config.php.
+config/config.php
+
+# Runtime logs
+logs/*.log
+
+# Backups and database dumps (any depth)
+backup*/
+_backup*/
+*.sql.bak
+*_backup_*.sql
+*preshowcase*.sql
+
+# Showcase evidence stays local (regenerable)
+docs/showcase/evidence/
+
+# OS / editor noise
+Thumbs.db
+.DS_Store
+desktop.ini
+~$*
+
+# Editor / tool config
+.qoder/
